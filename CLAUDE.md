@@ -138,24 +138,46 @@ model.predict_proba(X)  -> np.ndarray of shape (n, K), rows sum to 1 (LR models 
 ```
 - Labels encoded as integers 0..K-1 by the loaders.
 - Fixed random seeds everywhere (NumPy, sklearn `random_state`, CV splitters).
-- All results go to one shared results CSV via the experiment runner. Schema set by Omkumar on
-  Saturday; record it below once fixed. Minimum columns: dataset, cell/config, model, strategy,
-  ablation, seed, fold, hyperparams, macro_f1, balanced_acc, log_loss, ece, train_time,
-  infer_time, per-class recall.
+- All results go to `results/results.csv` through `src.results.append_rows()`. The column list
+  and allowed values are defined in `src/results.py` (`COLUMNS`). Unknown columns raise an error.
+  SVM rows leave `log_loss`, `ece`, `n_iter`, `converged` empty.
 - Do not hand-edit results CSVs. Regenerate from code.
+- All constants (seeds, grid levels, splits, ECE bins) live in `src/config.py`. Import them; never
+  hard-code them elsewhere.
+- Standardize per split with `src.data.standardize(X_train, X_other...)`. Loaders and generators
+  return unscaled data.
 
-Folder layout: set by Omkumar on Saturday. Record it here once fixed.
+Folder layout:
+```
+src/config.py          constants (seeds, grid, splits, UCI ids)
+src/results.py         results CSV schema + append_rows()
+src/data/loaders.py    UCI Dry Bean / Glass / Wine (cached to data/raw/, gitignored)
+src/data/synthetic.py  GMM grid, 2D K=3 set, K-scaling set
+src/data/splits.py     stratified CV, inner CV, 70/15/15 split, train-only standardize
+src/models/            LR from scratch (Jasmit), SVM wrappers (Arya)    [to add]
+src/eval/              metrics, plots, stats tests (Arya)               [to add]
+src/runner.py          experiment runner (Omkumar, Sunday)              [to add]
+tests/                 pytest checks
+results/  figures/     outputs
+```
 
 ## 9. Open questions / decisions log
 
 Things the proposal does not pin down. Do not invent values silently: decide, then log here.
-- [ ] Numeric `Delta_mu / sigma` for Low / Medium / High overlap.
-- [ ] N for the 2D K=3 set and for the K-scaling set.
-- [ ] The 5 seed values.
+- [~] PROVISIONAL (Dec 5, needs team OK): `Delta_mu / sigma` Low = 4, Medium = 2, High = 1, sigma = 1.
+      Pairwise Bayes error Phi(-ratio/2) is about 2.3%, 16%, 31%.
+- [~] PROVISIONAL (Dec 5): N = 2000 for the 2D K=3 set and for every K in the scaling set.
+- [~] PROVISIONAL (Dec 5): seeds = 0, 1, 2, 3, 4.
+- [~] PROVISIONAL (Dec 5): K-scaling set uses d = max(10, K-1). Reason: a regular simplex with K
+      vertices needs K-1 dimensions, so d = 10 cannot hold K = 15 or 20.
+- [x] Dec 5: class labels drawn by sampling y ~ Categorical(pi) (proposal §4.1), so class counts
+      vary a little around the priors.
+- [x] Dec 5: all three real datasets come from the UCI repository via `ucimlrepo`
+      (ids: Dry Bean 602, Glass 42, Wine 109).
 - [ ] SVM C and gamma grids.
 - [ ] Fixed hyperparameters for Track 1C.
-- [ ] Results CSV schema (final columns).
-- [ ] Folder layout.
+- [x] Dec 5: results CSV schema in `src/results.py`.
+- [x] Dec 5: folder layout in §8.
 - [ ] Owner of the experiment runner: proposal §5 lists Jasmit; work distribution lists Omkumar.
       Work distribution is newer. Current owner: Omkumar.
 
@@ -165,10 +187,13 @@ Owners follow the team work distribution. Saturday = Dec 5, Sunday = Dec 6, Mond
 Mark `[x]` only when the code exists, runs, and is checked. Add a short note with the date.
 
 ### Omkumar — data and setup
-- [ ] Sat: Shared GitHub repo, folder layout, requirements.txt, fixed seeds, shared results CSV format.
-- [ ] Sat: Loaders for Dry Bean, Glass, Wine with train-only standardization and splits
+- [x] Sat: Shared GitHub repo, folder layout, requirements.txt, fixed seeds, shared results CSV format.
+      (Dec 5, branch `omkumar/saturday-setup`; repo remote already existed.)
+- [x] Sat: Loaders for Dry Bean, Glass, Wine with train-only standardization and splits
       (stratified 5-fold CV for Glass and Wine; 70/15/15 for Dry Bean).
-- [ ] Sat: Synthetic generator: 3x3 imbalance x overlap grid (K=4, d=10, 5 seeds) and 2D K=3 version.
+      (Dec 5: shapes and max/min class sizes match Table 1 exactly; `pytest tests` 13 passed.)
+- [x] Sat: Synthetic generator: 3x3 imbalance x overlap grid (K=4, d=10, 5 seeds) and 2D K=3 version.
+      (Dec 5: also K-scaling set. Overlap values PROVISIONAL, see §9.)
 - [ ] Sun: Experiment runner: takes model, dataset, seed; logs Macro-F1, balanced accuracy,
       log-loss, ECE, timing to the CSV.
 - [ ] Mon: Run full synthetic grid and real datasets once LR and SVM models plug in.
@@ -186,7 +211,7 @@ Mark `[x]` only when the code exists, runs, and is checked. Add a short note wit
 - [ ] Mon: Ablations A3 (class weights) and A4 (OvA normalization); K-scaling timing study.
 
 ### Gaps (in proposal, no owner in work distribution)
-- [ ] K-scaling synthetic set K in {3,5,7,10,15,20} (generator; likely Omkumar).
+- [x] K-scaling synthetic set K in {3,5,7,10,15,20} (Omkumar, Dec 5, `make_scaling`).
 - [ ] Paired Wilcoxon signed-rank tests (likely Arya, with evaluation code).
 
 ### Milestones (proposal §5)
@@ -206,6 +231,27 @@ Mark `[x]` only when the code exists, runs, and is checked. Add a short note wit
 - LR models are NumPy from scratch. Do not use sklearn `LogisticRegression` inside them; use it
   only as a correctness check.
 - Update the §10 tracker when a task is completed or blocked.
+
+## 12. Research tracking (feeds the final report and presentation)
+
+The final report (12–14 pages) and presentation are built from these files. Keep them current.
+
+| File | Purpose | Update when |
+|---|---|---|
+| `docs/research_log.md` | Dated, append-only lab notebook: what ran, run_ids, commit, numbers, deviations | After every work session or experiment batch |
+| `docs/findings.md` | Hypothesis/ablation scoreboard and claims, each with evidence | When results support, refute, or complicate a claim |
+| `docs/report_outline.md` | Report sections mapped to sources; figure/table registry; deviations list | When a figure/table script exists or a section's source changes |
+| `results/results.csv` | All metrics; each row carries `run_id` and `git_commit` | Written only by code (`src.results.append_rows`) |
+
+Rules:
+- Every number in the report, slides, log, or findings must trace to a `run_id` row in
+  `results/results.csv`, a figure in `figures/`, or a logged command output. No exceptions.
+- Run experiments from a clean commit. A `git_commit` ending in `-dirty` is not report-grade;
+  re-run before citing.
+- Record null and negative results, failed runs, and non-converged LR runs. Do not drop them.
+- Any change from the proposal goes in §9 here and in "Deviations" in `docs/report_outline.md`.
+- Keep facts (research_log) separate from interpretation (findings).
+- After finishing a task, Claude adds a research_log entry before reporting the task done.
 
 ## References
 
