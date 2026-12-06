@@ -1,7 +1,7 @@
 # Final report and presentation plan
 
 Deliverables (proposal §5): presentation Dec 9; final report Dec 10–11, course template,
-12–14 pages, plus reproducible code. Template file: TBD (add path when received).
+12–14 pages, plus reproducible code. Report is written from the tracked information here; no template dependency.
 
 Rule: every number, table, and figure in the report comes from `results/results.csv` or
 `figures/` produced by scripts in this repo. Record the producing script here.
