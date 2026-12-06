@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+# Raw UCI downloads are re-fetched by src/data/loaders.py
+data/raw/
