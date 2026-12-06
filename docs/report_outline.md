@@ -1,0 +1,45 @@
+# Final report and presentation plan
+
+Deliverables (proposal §5): presentation Dec 9; final report Dec 10–11, course template,
+12–14 pages, plus reproducible code. Template file: TBD (add path when received).
+
+Rule: every number, table, and figure in the report comes from `results/results.csv` or
+`figures/` produced by scripts in this repo. Record the producing script here.
+
+## Outline (section -> source)
+
+| # | Section | Source in repo | Owner | Status |
+|---|---|---|---|---|
+| 1 | Introduction and motivation | proposal §2 | | todo |
+| 2 | Related work | proposal references 1–8 | | todo |
+| 3 | Method: LR family math (binary, OvA, OvO voting/coupling, Softmax, optimizer) | CLAUDE.md §3, proposal §3 | Jasmit | todo |
+| 4 | Method: SVM benchmarks and controls | proposal §3.7–3.8 | Arya | todo |
+| 5 | Experimental setup: datasets, splits, tuning, metrics | CLAUDE.md §4–7, `src/config.py`, research_log 2026-12-05 | Omkumar | todo |
+| 6 | Results: imbalance x overlap grid (H1, H2) | findings.md | | todo |
+| 7 | Results: real datasets | findings.md | | todo |
+| 8 | Results: K scaling (H3) | findings.md | | todo |
+| 9 | Ablations A1–A4 | findings.md | | todo |
+| 10 | Discussion, limitations, deviations from proposal | findings.md, CLAUDE.md §9 | | todo |
+| 11 | Conclusion | | | todo |
+| A | Appendix: reproducibility (commands, seeds, versions, commit) | requirements.txt, research_log | Omkumar | todo |
+
+## Figure and table registry
+
+Register each figure/table when its script exists. ID is used in the report and slides.
+
+| ID | Content | Script | Output file | Data filter | Status |
+|---|---|---|---|---|---|
+| T1 | Datasets (K, N, D, class sizes) | `src/data/loaders.py` (values verified 2026-12-05) | — | — | data ready |
+| T2 | Main results grid: Macro-F1 / BA per strategy x cell | | | track=1A1B_grid | todo |
+| T3 | Real-data results | | | track=2_real | todo |
+| T4 | Ablations A1–A4 | | | ablation!=none | todo |
+| F1 | Pipeline diagram | proposal Figure 1 | | — | reuse |
+| F2 | 2D decision boundaries (OvA / OvO / Softmax, LR and RBF-SVM) | | | track=2d_vis | todo |
+| F3 | Reliability diagrams | | | learner=lr | todo |
+| F4 | Minority-class recall vs rho_k | | | track=1A1B_grid | todo |
+| F5 | Train / inference time vs K | | | track=1C_scaling | todo |
+
+## Deviations from proposal (must appear in report §10)
+
+Copy each confirmed item from CLAUDE.md §9 here with its justification.
+- K-scaling set uses d = max(10, K-1) instead of d = 10 (simplex needs K-1 dims).

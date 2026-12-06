@@ -7,7 +7,7 @@ from src import config
 from src.data import (inner_kfold, kfold, load, make_2d, make_grid, make_grid_cell,
                       make_scaling, standardize, train_val_test)
 from src.data.synthetic import simplex_means
-from src.results import COLUMNS, append_rows
+from src.results import COLUMNS, append_rows, new_run_id
 
 
 @pytest.mark.parametrize("K", [3, 4, 7, 20])
@@ -71,12 +71,17 @@ def test_splits_disjoint_and_stratified():
 
 def test_results_csv(tmp_path):
     p = tmp_path / "r.csv"
-    append_rows([{"dataset": "wine", "seed": 0, "per_class_recall": [1.0, 0.5, 0.9]}], p)
-    append_rows([{"dataset": "glass", "seed": 1}], p)
+    rid = new_run_id()
+    append_rows([{"run_id": rid, "dataset": "wine", "seed": 0,
+                  "per_class_recall": [1.0, 0.5, 0.9]}], p)
+    append_rows([{"run_id": rid, "dataset": "glass", "seed": 1}], p)
     rows = list(csv.DictReader(open(p, encoding="utf-8")))
     assert list(rows[0]) == COLUMNS and len(rows) == 2
+    assert rows[0]["run_id"] == rid and rows[0]["git_commit"] and rows[0]["timestamp"]
     with pytest.raises(KeyError):
-        append_rows([{"bogus": 1}], p)
+        append_rows([{"run_id": rid, "bogus": 1}], p)
+    with pytest.raises(KeyError):
+        append_rows([{"dataset": "wine"}], p)
 
 
 @pytest.mark.parametrize("name", ["dry_bean", "glass", "wine"])

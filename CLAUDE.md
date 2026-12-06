@@ -232,6 +232,27 @@ Mark `[x]` only when the code exists, runs, and is checked. Add a short note wit
   only as a correctness check.
 - Update the §10 tracker when a task is completed or blocked.
 
+## 12. Research tracking (feeds the final report and presentation)
+
+The final report (12–14 pages) and presentation are built from these files. Keep them current.
+
+| File | Purpose | Update when |
+|---|---|---|
+| `docs/research_log.md` | Dated, append-only lab notebook: what ran, run_ids, commit, numbers, deviations | After every work session or experiment batch |
+| `docs/findings.md` | Hypothesis/ablation scoreboard and claims, each with evidence | When results support, refute, or complicate a claim |
+| `docs/report_outline.md` | Report sections mapped to sources; figure/table registry; deviations list | When a figure/table script exists or a section's source changes |
+| `results/results.csv` | All metrics; each row carries `run_id` and `git_commit` | Written only by code (`src.results.append_rows`) |
+
+Rules:
+- Every number in the report, slides, log, or findings must trace to a `run_id` row in
+  `results/results.csv`, a figure in `figures/`, or a logged command output. No exceptions.
+- Run experiments from a clean commit. A `git_commit` ending in `-dirty` is not report-grade;
+  re-run before citing.
+- Record null and negative results, failed runs, and non-converged LR runs. Do not drop them.
+- Any change from the proposal goes in §9 here and in "Deviations" in `docs/report_outline.md`.
+- Keep facts (research_log) separate from interpretation (findings).
+- After finishing a task, Claude adds a research_log entry before reporting the task done.
+
 ## References
 
 1. Hastie & Tibshirani, Classification by pairwise coupling, Ann. Stat. 1998.
