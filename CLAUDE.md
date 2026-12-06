@@ -67,7 +67,7 @@ strategy comparison.
 ### 3.6 Shared optimizer (ALL LR variants, no exceptions)
 - Batch (or mini-batch) gradient descent, step `eta = 1/L` from bounds above.
 - Zero initialization.
-- Stop when `||grad||_2 < 1e-5` or after `T = 5000` iterations.
+- Stop when `||grad||_2 < 1e-5` or after `T = 30000` iterations (proposal said 5000; raised Dec 6, see §9).
 
 ### 3.7 SVM benchmarks (scikit-learn)
 - Soft-margin hinge loss; RBF kernel `exp(-gamma ||x - x'||^2)`.
@@ -187,9 +187,12 @@ Things the proposal does not pin down. Do not invent values silently: decide, th
       same labels (majority vote, ties by summed r_ij) and the same probabilities (2v/(K(K-1))).
       (d) OvA aggregation "raw" has no predict_proba (not a distribution); predict is argmax w_k^T x
       for every OvA aggregation. (e) sample_weight passed to fit multiplies the class weights.
-- [ ] Observed Dec 6: with step 1/L, T = 5000 is not always enough. On syn_balanced_low (seed 0, fold 0)
-      OvO at lambda = 0 and every strategy at lambda = 1e2 hit T; Softmax on Wine at lambda = 1e-3 also hits T.
-      Spec unchanged; these runs are reported with converged = False. Team to decide whether that is OK.
+- [x] Dec 6 (Jasmit approved): T raised from 5000 to 30000 (`config.LR_MAX_ITER`). With step 1/L,
+      lambda = 1e2 needed up to 27,255 iterations on the synthetic grid and Softmax on Wine at
+      lambda = 1e-3 needed 21,829. Still not converging at 30000: lambda = 0 on (near-)separable data,
+      where no finite minimizer exists (e.g. OvO on syn_severe_low, Softmax on Wine), and Softmax on
+      Wine at lambda = 1e-4 (140,746). These keep converged = False and are reported, not dropped.
+      Proposal PDF/docx updated to T = 30,000.
 - [ ] Owner of the experiment runner: proposal §5 lists Jasmit; work distribution lists Omkumar.
       Work distribution is newer. Current owner: Omkumar.
 

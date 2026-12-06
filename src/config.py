@@ -52,7 +52,9 @@ ECE_BINS = 15
 
 # From-scratch LR solver (proposal §3.6): batch GD, step 1/L, zero init.
 LR_TOL = 1e-5              # stop when ||grad||_2 < LR_TOL
-LR_MAX_ITER = 5000         # T
+# T. Proposal said 5000; raised to 30000 on Dec 6 with Jasmit's approval (CLAUDE.md §9) because
+# lambda = 1e2 runs needed up to ~27k iterations with step 1/L.
+LR_MAX_ITER = 30000        # T
 # Lambda grid (proposal Table 2 / Ablation A2). A2 also includes lambda = 0.
 LAMBDA_GRID = (1e-4, 1e-3, 1e-2, 1e-1, 1e0, 1e1, 1e2)
 LAMBDA_GRID_A2 = (0.0,) + LAMBDA_GRID
