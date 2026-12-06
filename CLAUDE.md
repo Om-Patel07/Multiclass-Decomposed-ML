@@ -154,7 +154,7 @@ src/results.py         results CSV schema + append_rows()
 src/data/loaders.py    UCI Dry Bean / Glass / Wine (cached to data/raw/, gitignored)
 src/data/synthetic.py  GMM grid, 2D K=3 set, K-scaling set
 src/data/splits.py     stratified CV, inner CV, 70/15/15 split, train-only standardize
-src/models/            LR from scratch (Jasmit), SVM wrappers (Arya)    [to add]
+src/models/            LR from scratch (Jasmit: lr_binary.py, lr_multiclass.py), SVM wrappers (Arya) [to add]
 src/eval/              metrics, plots, stats tests (Arya)               [to add]
 src/runner.py          experiment runner (Omkumar, Sunday)              [to add]
 tests/                 pytest checks
@@ -178,6 +178,18 @@ Things the proposal does not pin down. Do not invent values silently: decide, th
 - [ ] Fixed hyperparameters for Track 1C.
 - [x] Dec 5: results CSV schema in `src/results.py`.
 - [x] Dec 5: folder layout in §8.
+- [~] PROVISIONAL (Dec 6, Jasmit, needs team OK): implementation choices for the LR models that the
+      proposal leaves open. (a) In OvA/OvO each binary sub-problem averages its loss over its own N'
+      (for OvO, the N_i + N_j points of the pair). (b) Pairwise coupling starts from uniform p, updates
+      p_i one class at a time with renormalization after each (Hastie & Tibshirani's cyclic scheme), and
+      stops per sample at ||dp||_1 < 1e-6 or after COUPLING_MAX_ITER = 1000 sweeps (safeguard, not in
+      the proposal). n_ij uses training class counts. (c) OvO aggregation "vote" and "norm_vote" give the
+      same labels (majority vote, ties by summed r_ij) and the same probabilities (2v/(K(K-1))).
+      (d) OvA aggregation "raw" has no predict_proba (not a distribution); predict is argmax w_k^T x
+      for every OvA aggregation. (e) sample_weight passed to fit multiplies the class weights.
+- [ ] Observed Dec 6: with step 1/L, T = 5000 is not always enough. On syn_balanced_low (seed 0, fold 0)
+      OvO at lambda = 0 and every strategy at lambda = 1e2 hit T; Softmax on Wine at lambda = 1e-3 also hits T.
+      Spec unchanged; these runs are reported with converged = False. Team to decide whether that is OK.
 - [ ] Owner of the experiment runner: proposal §5 lists Jasmit; work distribution lists Omkumar.
       Work distribution is newer. Current owner: Omkumar.
 
@@ -199,8 +211,12 @@ Mark `[x]` only when the code exists, runs, and is checked. Add a short note wit
 - [ ] Mon: Run full synthetic grid and real datasets once LR and SVM models plug in.
 
 ### Jasmit — from-scratch LR and math
-- [ ] Sat: Binary L2 LR in NumPy (loss, gradient, step 1/L, stopping rule); check against sklearn.
-- [ ] Sun: OvA, OvO (voting + pairwise coupling), Softmax, with optional class weights; check on Iris or Wine.
+- [x] Sat: Binary L2 LR in NumPy (loss, gradient, step 1/L, stopping rule); check against sklearn.
+      (Dec 6, branch `Jasmit`, `src/models/lr_binary.py`; matches sklearn on Wine within 1e-3,
+      `tests/test_lr.py`.)
+- [x] Sun: OvA, OvO (voting + pairwise coupling), Softmax, with optional class weights; check on Iris or Wine.
+      (Dec 6, `src/models/lr_multiclass.py`; Softmax matches sklearn multinomial; all strategies
+      > 0.95 accuracy on Wine 5-fold; `pytest tests/test_lr.py` 19 passed. Choices in §9.)
 - [ ] Mon: Ablations A1 (voting vs coupling) and A2 (lambda sweep); equations for slides.
 
 ### Arya — SVMs and evaluation

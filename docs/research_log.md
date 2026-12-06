@@ -38,3 +38,26 @@ Entry template:
   - Provisional values the proposal does not fix: Delta_mu/sigma = 4 / 2 / 1
     (Low / Medium / High), seeds 0-4, N=2000 for the 2D and K-scaling sets.
 - Next: experiment runner (Sun), LR models (Jasmit), SVM wrappers (Arya).
+
+## 2026-12-06 — From-scratch LR models (Jasmit)
+- Commit: 669aae7    Branch: Jasmit
+- What ran: `python -m pytest -q tests/test_lr.py` -> 19 passed (4.4 s). `tests/test_data.py` UCI
+  loader tests fail in the cloud sandbox only (UCI host blocked by its network proxy); others pass.
+- run_ids: none (no runner yet; nothing written to results.csv).
+- Code: `src/models/lr_binary.py` (binary L2 LR + shared GD solver), `src/models/lr_multiclass.py`
+  (OvA, OvO with vote / norm_vote / coupling, Softmax). New constants in `src/config.py`:
+  LR_TOL, LR_MAX_ITER, LAMBDA_GRID, LAMBDA_GRID_A2, COUPLING_TOL, COUPLING_MAX_ITER.
+- Observations (Wine from `sklearn.datasets.load_wine`, standardized on all data, checks only):
+  - Binary LR (class 0 vs rest) vs sklearn LogisticRegression(C = 1/(N lambda)): max coef diff
+    1.3e-4 / 3.2e-4 / 2.6e-3 at lambda 1e-1 / 1e-2 / 1e-3 (146 / 496 / 2765 GD iterations, all converged).
+  - Softmax vs sklearn multinomial at lambda 1e-2: max probability diff 9.4e-5 (2496 iterations).
+    At lambda 1e-3 Softmax hits T = 5000 without converging (prob diff 7.2e-3).
+  - 5-fold Macro-F1 at lambda 1e-2 (seed 0): Wine OvA 0.983, OvO-vote 0.988, OvO-coupling 0.983,
+    Softmax 0.983; Iris OvA 0.926, OvO-vote 0.953, OvO-coupling 0.946, Softmax 0.960. Ad hoc script, not report-grade.
+  - Iterations to converge on syn_balanced_low and syn_severe_high (seed 0, fold 0) over lambda in
+    {0, 1e-4, ..., 1e2}: non-converged (T = 5000) were OvO at lambda 0 on balanced_low, and all three
+    strategies at lambda 1e2 on both cells. Slow at large lambda because L includes lambda while the
+    unpenalized bias has curvature <= 1/4, so the bias moves slowly with step 1/L.
+- Deviations from proposal: none in formulas. Implementation choices logged in CLAUDE.md §9 (PROVISIONAL).
+- Problems / surprises: non-convergence above; needs a team decision (see CLAUDE.md §9).
+- Next: runner integration (Om), ablations A1 and A2 (Mon).
