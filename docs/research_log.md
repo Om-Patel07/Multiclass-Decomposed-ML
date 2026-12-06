@@ -61,3 +61,19 @@ Entry template:
 - Deviations from proposal: none in formulas. Implementation choices logged in CLAUDE.md §9 (PROVISIONAL).
 - Problems / surprises: non-convergence above; needs a team decision (see CLAUDE.md §9).
 - Next: runner integration (Om), ablations A1 and A2 (Mon).
+
+## 2026-12-06 — LR iteration cap raised to T = 30000 (Jasmit)
+- Commit: f547bbc    Branch: Jasmit
+- Decision: Jasmit approved raising T (proposal: 5000). Chosen value 30000 (`config.LR_MAX_ITER`).
+- What ran: ad hoc convergence survey with max_iter = 200000 (seed 0, fold 0, standardized train split).
+  - Iterations needed at lambda = 1e2: syn_balanced_low 5470 / 3251 / 3232 (OvA / OvO / Softmax),
+    syn_balanced_high 5430 / 3318 / 3182, syn_severe_high 27255 / 22309 / 20985,
+    syn_severe_low 26358 / 21582 / 20285.
+  - Wine Softmax (all 178 points): lambda 1e-3 -> 21829; 1e-4 -> 140746; 0 -> not converged at 200000.
+  - lambda = 0: syn_severe_low OvO not converged at 200000 (OvA 13554, Softmax 47917).
+- Re-check at T = 30000: every strategy converged for every lambda in {0, 1e-4, ..., 1e2} on
+  syn_balanced_low and syn_severe_high; Wine Softmax lambda 1e-3 converged (21829).
+  `python -m pytest -q tests/test_lr.py` -> 19 passed.
+- Still expected to hit T: lambda = 0 on (near-)separable data (no finite minimizer) and very small
+  lambda (1e-4) on small real datasets. Reported with converged = False.
+- Deviations from proposal: T = 30000 instead of 5000 (CLAUDE.md §9, report_outline Deviations).
