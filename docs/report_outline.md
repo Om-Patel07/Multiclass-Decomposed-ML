@@ -12,7 +12,7 @@ Rule: every number, table, and figure in the report comes from `results/results.
 |---|---|---|---|---|
 | 1 | Introduction and motivation | proposal §2 | | todo |
 | 2 | Related work | proposal references 1–8 | | todo |
-| 3 | Method: LR family math (binary, OvA, OvO voting/coupling, Softmax, optimizer) | CLAUDE.md §3, proposal §3 | Jasmit | todo |
+| 3 | Method: LR family math (binary, OvA, OvO voting/coupling, Softmax, optimizer) | CLAUDE.md §3, proposal §3, `src/models/lr_*.py` | Jasmit | code done |
 | 4 | Method: SVM benchmarks and controls | proposal §3.7–3.8 | Arya | todo |
 | 5 | Experimental setup: datasets, splits, tuning, metrics | CLAUDE.md §4–7, `src/config.py`, research_log 2026-12-05 | Omkumar | todo |
 | 6 | Results: imbalance x overlap grid (H1, H2) | findings.md | | todo |
@@ -43,3 +43,4 @@ Register each figure/table when its script exists. ID is used in the report and 
 
 Copy each confirmed item from CLAUDE.md §9 here with its justification.
 - K-scaling set uses d = max(10, K-1) instead of d = 10 (simplex needs K-1 dims).
+- (Pending team OK) LR implementation choices: per-sub-problem loss averaging, coupling init/scheme/cap. See CLAUDE.md §9.

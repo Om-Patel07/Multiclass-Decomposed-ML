@@ -37,8 +37,11 @@ Template:
 
 ## Sanity checks (verify before trusting results)
 
-- [ ] From-scratch binary LR matches sklearn `LogisticRegression` (same lambda mapping) on Wine.
-- [ ] Softmax / OvA / OvO from scratch reach sensible accuracy on Iris or Wine.
-- [ ] Pairwise coupling output sums to 1 and agrees with voting argmax on easy data.
+- [x] From-scratch binary LR matches sklearn `LogisticRegression` (same lambda mapping) on Wine.
+      (Dec 6: max coef diff < 1e-3 at lambda 1e-1, 1e-2, with and without balanced weights; `tests/test_lr.py`.)
+- [x] Softmax / OvA / OvO from scratch reach sensible accuracy on Iris or Wine.
+      (Dec 6: mean 5-fold accuracy > 0.95 on Wine for every strategy; `tests/test_lr.py`.)
+- [x] Pairwise coupling output sums to 1 and agrees with voting argmax on easy data.
+      (Dec 6: recovers consistent p within 1e-4; agrees with voting on > 99% of syn_balanced_low; `tests/test_lr.py`.)
 - [ ] ECE implementation checked on a hand-made example.
 - [ ] Every LR run converged (`converged` column) or non-convergence is reported.

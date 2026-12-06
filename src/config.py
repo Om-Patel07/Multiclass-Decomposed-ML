@@ -49,3 +49,15 @@ SCALING_OVERLAP = "medium"
 
 # Metrics (proposal §4.4).
 ECE_BINS = 15
+
+# From-scratch LR solver (proposal §3.6): batch GD, step 1/L, zero init.
+LR_TOL = 1e-5              # stop when ||grad||_2 < LR_TOL
+LR_MAX_ITER = 5000         # T
+# Lambda grid (proposal Table 2 / Ablation A2). A2 also includes lambda = 0.
+LAMBDA_GRID = (1e-4, 1e-3, 1e-2, 1e-1, 1e0, 1e1, 1e2)
+LAMBDA_GRID_A2 = (0.0,) + LAMBDA_GRID
+
+# OvO pairwise coupling (proposal §3.4): stop when ||p_new - p_old||_1 < COUPLING_TOL.
+COUPLING_TOL = 1e-6
+# Implementation safeguard, not in the proposal: cap on coupling sweeps (logged in CLAUDE.md §9).
+COUPLING_MAX_ITER = 1000
