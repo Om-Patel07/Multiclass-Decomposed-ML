@@ -43,4 +43,5 @@ Register each figure/table when its script exists. ID is used in the report and 
 
 Copy each confirmed item from CLAUDE.md §9 here with its justification.
 - K-scaling set uses d = max(10, K-1) instead of d = 10 (simplex needs K-1 dims).
+- Optimizer iteration cap T = 30,000 instead of 5,000 (approved by Jasmit Dec 6): large-lambda runs need up to ~27k steps at step 1/L.
 - (Pending team OK) LR implementation choices: per-sub-problem loss averaging, coupling init/scheme/cap. See CLAUDE.md §9.

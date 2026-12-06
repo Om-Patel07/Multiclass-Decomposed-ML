@@ -1,7 +1,7 @@
 """From-scratch multiclass logistic regression: OvA, OvO, Softmax (proposal §3.3–3.6).
 
 All three use the same binary/multinomial L2 objective family, the same solver
-(gradient descent, step 1/L, zero init, ||grad|| < 1e-5 or T = 5000) and the same lambda,
+(gradient descent, step 1/L, zero init, ||grad|| < 1e-5 or T = 30000) and the same lambda,
 so only the multiclass strategy differs (CLAUDE.md §1, controlled study).
 
 Shared interface (CLAUDE.md §8):

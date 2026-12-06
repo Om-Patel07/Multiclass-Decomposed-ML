@@ -39,7 +39,7 @@ COLUMNS = [
     "train_time_s",
     "infer_time_s",
     "n_iter",           # LR solver iterations (max over sub-problems); empty for SVM
-    "converged",        # LR: True if ||grad|| < 1e-5 before T=5000; empty for SVM
+    "converged",        # LR: True if ||grad|| < 1e-5 before T = config.LR_MAX_ITER; empty for SVM
 ]
 
 

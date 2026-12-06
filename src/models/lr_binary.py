@@ -6,7 +6,7 @@
 
 Inputs are augmented as x <- [1, x]; the bias w[0] is excluded from the L2 penalty.
 The solver is plain batch gradient descent from zero init, stopping when ||grad||_2 < 1e-5
-or after T = 5000 iterations. The same solver is used by every LR variant (src.models.lr_multiclass).
+or after T = config.LR_MAX_ITER = 30000 iterations (proposal: 5000; see CLAUDE.md §9). The same solver is used by every LR variant (src.models.lr_multiclass).
 NumPy only: sklearn LogisticRegression is used in tests as a correctness check, never here.
 """
 import numpy as np
