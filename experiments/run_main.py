@@ -19,7 +19,7 @@ import time
 import pandas as pd
 from joblib import Parallel, delayed
 
-from experiments.common import (ALL_MODELS, apply_quick, base_parser, iter_jobs, results_path,
+from experiments.common import (make_run_id, ALL_MODELS, apply_quick, base_parser, iter_jobs, results_path,
                                 save_proba, short, tune_and_eval)
 from src.results import append_rows, git_commit, new_run_id
 
@@ -61,7 +61,7 @@ def main(argv=None):
     jobs = [(n, s, ds, sp, l, st) for n, s, ds, sp in iter_jobs(args.datasets, args.seeds, args.folds)
             for l, st in models
             if (n, str(s), str(sp.fold), l, st) not in skip]
-    run_id = new_run_id()
+    run_id = make_run_id(args)
     print(f"run_id {run_id}  commit {commit}  jobs {len(jobs)}  (skipped {len(skip)} done)",
           flush=True)
 

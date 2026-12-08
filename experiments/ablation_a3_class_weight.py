@@ -18,7 +18,7 @@ results/proba/<run_id>/ for the reliability diagrams.
 """
 from joblib import Parallel, delayed
 
-from experiments.common import (ALL_MODELS, apply_quick, base_parser, iter_jobs, results_path,
+from experiments.common import (make_run_id, ALL_MODELS, apply_quick, base_parser, iter_jobs, results_path,
                                 save_proba, short, tune_and_eval)
 from src.results import append_rows, new_run_id
 
@@ -42,7 +42,7 @@ def main(argv=None):
                    help="learner:strategy, e.g. lr:ova rbf_svm:ovo")
     args = apply_quick(p.parse_args(argv))
     models = [tuple(m.split(":")) for m in args.models]
-    run_id = new_run_id()
+    run_id = make_run_id(args)
     print(f"run_id {run_id}")
     batches = Parallel(n_jobs=args.jobs, verbose=5 if args.jobs > 1 else 0)(
         delayed(run_job)(n, s, ds, sp, models, run_id)

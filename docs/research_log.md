@@ -77,3 +77,30 @@ Entry template:
 - Still expected to hit T: lambda = 0 on (near-)separable data (no finite minimizer) and very small
   lambda (1e-4) on small real datasets. Reported with converged = False.
 - Deviations from proposal: T = 30000 instead of 5000 (CLAUDE.md §9, report_outline Deviations).
+
+## 2026-12-07 — Main comparison: 6 models x 12 datasets x 5 seeds (Omkumar, with Claude)
+- Commit: 9d3929c    Branch: omkumar/saturday-setup (merged main + Arya first)
+- What ran: `python -m experiments.run_main --jobs 10 --resume` (12-core machine), 6,278 s wall.
+  Log: results/logs/run_main_9d3929c.log (not committed).
+- run_ids: 20261207T232251Z-400090 (ablation = none, class_weight = none, default aggregations:
+  OvA sum_norm, OvO coupling). 1,680 rows = 6 models x 280 (dataset, seed, fold) splits; no
+  duplicate keys. LR test probabilities in results/proba/20261207T232251Z-400090/.
+- Provenance correction: 1,679 rows were first written as `9d3929c-dirty`. Cause: results/results.csv
+  is tracked, so the first append made the working tree dirty. `git diff 9d3929c -- src experiments`
+  was empty after the run, so the code was exactly 9d3929c. A pandas script changed only the
+  git_commit cell of those rows to `9d3929c` (checked: no other cell changed). Fix for future runs:
+  git_commit() now ignores results/ and is read once per process.
+- Observations (means over 5 seeds x folds, from results.csv filtered on the run_id above):
+  - Macro-F1 range per dataset (min-max over 6 models): Dry Bean 0.933-0.945, Glass 0.563-0.657,
+    Wine 0.971-0.985; syn low-overlap cells 0.895-0.945; syn_severe_high 0.214-0.295.
+  - Linear SVM OvA and OvO scored Macro-F1 0.214 on syn_severe_high and Linear SVM OvA 0.278 on
+    syn_moderate_high; LR strategies 0.282-0.377 on the same cells.
+  - LR non-convergence at T = 30000: 55 of 840 LR rows (converged = False): Dry Bean 15/15 (all
+    OvA, OvO, Softmax), Glass OvO 21, Glass Softmax 13, syn_severe_low OvO 4, Wine OvA 1, Wine OvO 1.
+    Kept in the data and reported, not dropped.
+  - Dry Bean LR jobs took up to 918 s each (7-lambda tuning on the 15% validation split + refit).
+- Deviations from proposal: none new.
+- Problems / surprises: the -dirty labelling above; save_proba wrote files on --dry-run (fixed with
+  "dryrun-" run ids, make_run_id in experiments/common.py).
+- Next: A1 (OvO aggregation) and A2 (lambda sweep) scripts added; run them, then A3, K-scaling,
+  2D boundaries, tables and figures.

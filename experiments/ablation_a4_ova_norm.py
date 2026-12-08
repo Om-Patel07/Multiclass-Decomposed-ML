@@ -19,7 +19,7 @@ import time
 
 from joblib import Parallel, delayed
 
-from experiments.common import (apply_quick, base_parser, iter_jobs, results_path, save_proba,
+from experiments.common import (make_run_id, apply_quick, base_parser, iter_jobs, results_path, save_proba,
                                 short, tune_and_eval)
 from src.data import standardize
 from src.eval.metrics import calibration_metrics
@@ -62,7 +62,7 @@ def main(argv=None):
                    help="also run class_weight=balanced")
     args = apply_quick(p.parse_args(argv))
     weights = (None, "balanced") if args.both_weights else (None,)
-    run_id = new_run_id()
+    run_id = make_run_id(args)
     print(f"run_id {run_id}")
     batches = Parallel(n_jobs=args.jobs, verbose=5 if args.jobs > 1 else 0)(
         delayed(run_job)(n, s, ds, sp, weights, run_id)

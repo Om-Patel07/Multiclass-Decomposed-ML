@@ -19,6 +19,7 @@ import numpy as np
 from src import config
 from src.data import Split, inner_kfold, load, make_grid_cell, splits_for
 from src.eval import evaluate_split, lr_grid, tune
+from src.results import new_run_id
 from src.models import (SVM_MODELS, OvALogisticRegression, OvOLogisticRegression, RBFSVMOvA,
                         SoftmaxLogisticRegression, svm_grid)
 
@@ -118,9 +119,14 @@ def tune_and_eval(name, seed, ds, sp, learner, strategy, class_weight=None, aggr
     return row, proba, model, tuned
 
 
+def make_run_id(args):
+    """Dry runs get a "dryrun-" id so save_proba writes nothing for them."""
+    return ("dryrun-" if args.dry_run else "") + new_run_id()
+
+
 def save_proba(run_id, row, y_true, proba):
     """results/proba/<run_id>/<dataset>__<learner>_<strategy>_<agg>_<cw>__s<seed>_f<fold>.npz"""
-    if proba is None:
+    if proba is None or run_id.startswith("dryrun-"):
         return None
     d = PROBA_DIR / run_id
     d.mkdir(parents=True, exist_ok=True)

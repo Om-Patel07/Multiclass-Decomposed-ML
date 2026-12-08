@@ -7,6 +7,7 @@ import csv
 import json
 import subprocess
 import uuid
+from functools import lru_cache
 from datetime import datetime, timezone
 
 from src import config
@@ -48,13 +49,16 @@ def new_run_id() -> str:
     return datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ-") + uuid.uuid4().hex[:6]
 
 
+@lru_cache(maxsize=1)
 def git_commit() -> str:
-    """Short hash of HEAD, with '-dirty' if the working tree has uncommitted changes."""
+    """Short hash of HEAD, with '-dirty' if tracked code has uncommitted changes.
+    Read once per process, so a whole run carries one label even if a commit lands mid-run.
+    results/ is ignored: appending to the tracked results CSV must not mark rows dirty."""
     try:
         run = lambda *a: subprocess.run(["git", *a], cwd=config.ROOT, capture_output=True,
                                         text=True, check=True).stdout.strip()
         sha = run("rev-parse", "--short", "HEAD")
-        dirty = run("status", "--porcelain", "--untracked-files=no")
+        dirty = run("status", "--porcelain", "--untracked-files=no", "--", ".", ":(exclude)results")
         return sha + ("-dirty" if dirty else "")
     except (OSError, subprocess.CalledProcessError):
         return "unknown"
