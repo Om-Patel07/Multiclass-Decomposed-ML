@@ -19,7 +19,7 @@ import time
 
 from joblib import Parallel, delayed
 
-from experiments.common import (make_run_id, apply_quick, base_parser, iter_jobs, results_path, save_proba,
+from experiments.common import (done_rows, make_run_id, apply_quick, base_parser, iter_jobs, results_path, save_proba,
                                 short, tune_and_eval)
 from src.data import standardize
 from src.eval.metrics import calibration_metrics, classification_metrics
@@ -62,10 +62,19 @@ def main(argv=None):
     run_id = make_run_id(args)
     print(f"run_id {run_id}", flush=True)
     out = results_path(args)
+    skip = set()
+    if args.resume:
+        d = done_rows(out, "A1")
+        if len(d):
+            c = d.groupby(["dataset", "seed", "fold"])["aggregation"].nunique()
+            skip = set(c[c == len(AGGS)].index)
+    jobs = [j for j in iter_jobs(args.datasets, args.seeds, args.folds)
+            if (j[0], str(j[1]), str(j[3].fold)) not in skip]
+    print(f"jobs {len(jobs)}  (skipped {len(skip)} done)", flush=True)
     n = 0
     for batch in Parallel(n_jobs=args.jobs, return_as="generator_unordered")(
             delayed(run_job)(nm, s, ds, sp, run_id, not args.dry_run)
-            for nm, s, ds, sp in iter_jobs(args.datasets, args.seeds, args.folds)):
+            for nm, s, ds, sp in jobs):
         if not args.dry_run:
             append_rows(batch, path=out)
         for r in batch:

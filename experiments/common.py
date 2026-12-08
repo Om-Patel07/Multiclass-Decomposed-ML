@@ -119,6 +119,18 @@ def tune_and_eval(name, seed, ds, sp, learner, strategy, class_weight=None, aggr
     return row, proba, model, tuned
 
 
+def done_rows(path, ablation):
+    """Rows of `ablation` already in the CSV from clean (non -dirty) commits, for --resume.
+    The commit is not matched: resume is for code that did not change between runs; log the
+    run_ids of both parts in docs/research_log.md."""
+    import pandas as pd
+    if not path.exists():
+        return pd.DataFrame()
+    df = pd.read_csv(path, dtype=str, keep_default_na=False)
+    return df[(df["ablation"] == ablation) & ~df["git_commit"].str.endswith("-dirty")
+              & (df["git_commit"] != "unknown")]
+
+
 def make_run_id(args):
     """Dry runs get a "dryrun-" id so save_proba writes nothing for them."""
     return ("dryrun-" if args.dry_run else "") + new_run_id()
@@ -148,6 +160,8 @@ def base_parser(desc):
                    help="smoke test: seed 0, fold 0, 2 grid cells + wine. Rows go to "
                         "results/results_quick.csv, never the main CSV")
     p.add_argument("--dry-run", action="store_true", help="print rows, write nothing")
+    p.add_argument("--resume", action="store_true",
+                   help="skip jobs whose rows are already in the CSV (clean commits)")
     return p
 
 

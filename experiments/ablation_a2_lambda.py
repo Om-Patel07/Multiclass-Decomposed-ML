@@ -13,7 +13,7 @@ and are kept with converged = False (CLAUDE.md §9, §12).
 """
 from joblib import Parallel, delayed
 
-from experiments.common import (make_run_id, LR_MODELS, apply_quick, base_parser, iter_jobs, results_path,
+from experiments.common import (done_rows, make_run_id, LR_MODELS, apply_quick, base_parser, iter_jobs, results_path,
                                 save_proba, short, tune_and_eval)
 from src import config
 from src.results import append_rows, new_run_id
@@ -39,6 +39,13 @@ def main(argv=None):
     out = results_path(args)
     jobs = [(n, s, ds, sp, st, lam) for n, s, ds, sp in iter_jobs(args.datasets, args.seeds, args.folds)
             for st in args.strategies for lam in args.lambdas]
+    if args.resume:
+        import json
+        d = done_rows(out, "A2")
+        skip = {(r.dataset, r.seed, r.fold, r.strategy, float(json.loads(r.hyperparams)["lambda"]))
+                for r in d.itertuples()}
+        jobs = [j for j in jobs if (j[0], str(j[1]), str(j[3].fold), j[4], float(j[5])) not in skip]
+        print(f"skipped {len(skip)} done", flush=True)
     k = 0
     for row in Parallel(n_jobs=args.jobs, return_as="generator_unordered")(
             delayed(run_job)(*j, run_id, not args.dry_run) for j in jobs):
