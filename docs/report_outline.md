@@ -10,7 +10,7 @@ Rule: every number, table, and figure in the report comes from `results/results.
 
 | # | Section | Source in repo | Owner | Status |
 |---|---|---|---|---|
-| 1 | Introduction and motivation | proposal §2 | | todo |
+| 1 | Introduction and motivation | proposal §2; draft notes in docs/report_draft.md | | notes drafted |
 | 2 | Related work | proposal references 1–8 | | todo |
 | 3 | Method: LR family math (binary, OvA, OvO voting/coupling, Softmax, optimizer) | CLAUDE.md §3, proposal §3, `src/models/lr_*.py` | Jasmit | code done |
 | 4 | Method: SVM benchmarks and controls | proposal §3.7–3.8 | Arya | todo |
