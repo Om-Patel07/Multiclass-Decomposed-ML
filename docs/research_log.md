@@ -200,3 +200,28 @@ Entry template:
   per-split mean ECE in T2/T3 (e.g. Glass OvA 0.049 pooled vs 0.165 mean).
 - Deviations from proposal: none new (BLAS thread pinning only enforces the documented timing setup).
 - Next: findings.md verdicts, CLAUDE.md §9/§10 updates, push + PR, slides, report.
+
+## 2026-12-08 — H2 rho_k test (proposal contribution (ii)) (Claude, for Omkumar)
+- Why: proposal §2 (ii) says we "test whether [rho_k] predicts the measured loss in minority-class
+  recall"; until now only figure F4 showed it. Analysis only, no new model runs.
+- Code: `experiments/rho_test.py` (called at the end of `experiments/make_tables.py`). Inputs: LR rows
+  on the synthetic grid, ablation none (run 20261207T232251Z-400090, class_weight none) and A3
+  class_weight balanced (run 20261208T130706Z-84057e). rho_k = (1 - pi_k)/pi_k from the generating
+  priors. Unit: one class in one split, 9 cells x 25 splits x 4 classes = 900 points.
+- Output: results/tables/H2_rho_gap.{md,tex,csv}, H2_rho_slope.{md,tex,csv}.
+- Results, class_weight none:
+  - Paired recall gap (Softmax - OvA) vs rho_k: Spearman r = 0.483 (p = 9.2e-54), slope +0.031 per
+    log10(rho), mean gap +0.0105. Medium overlap r = 0.677, slope +0.054. OvO - OvA: r = 0.443
+    (p = 1.5e-44), medium r = 0.662.
+  - Recall vs log10(rho_k) slope: OvA -0.385 [-0.419, -0.350], OvO -0.357, Softmax -0.354 (all
+    overlap levels). Medium overlap: OvA -0.444 [-0.462, -0.425] vs OvO -0.389, Softmax -0.390
+    (CIs do not overlap). High overlap: -0.586 vs -0.572 / -0.573 (overlapping CIs).
+- Results, class_weight balanced (A3):
+  - Recall vs log10(rho_k) slope, medium overlap: OvA -0.093 [-0.109, -0.077], OvO -0.016,
+    Softmax -0.016; high overlap: OvA -0.104, OvO -0.002, Softmax -0.000.
+  - Mean gap (Softmax - OvA) falls from 0.0105 to 0.0042, but its Spearman r with rho_k rises to
+    0.608 (p = 5.4e-92).
+- Caveats: the 4 classes of one split are not independent (recalls share a confusion matrix), so
+  the p-values are optimistic; rho_k takes only 7 distinct values (0.33 to 32.3); priors, not
+  realized counts.
+- Deviations from proposal: none (adds the test the proposal promised).

@@ -1,0 +1,34 @@
+\begin{table}
+\caption{H2: per-class recall vs log10(rho_k), OLS slope per LR strategy}
+\label{tab:H2_rho_slope}
+\begin{tabular}{llllrrlr}
+\toprule
+ & class_weight & overlap & strategy & n & slope_per_log10_rho & slope_95ci & r2 \\
+\midrule
+0 & none & all & OvA & 900 & -0.384600 & [-0.419, -0.350] & 0.347000 \\
+1 & none & all & OvO & 900 & -0.356700 & [-0.391, -0.323] & 0.319000 \\
+2 & none & all & Softmax & 900 & -0.354100 & [-0.388, -0.320] & 0.312000 \\
+3 & none & low & OvA & 300 & -0.124600 & [-0.138, -0.111] & 0.510000 \\
+4 & none & low & OvO & 300 & -0.108700 & [-0.121, -0.096] & 0.502000 \\
+5 & none & low & Softmax & 300 & -0.099300 & [-0.111, -0.087] & 0.473000 \\
+6 & none & medium & OvA & 300 & -0.443700 & [-0.462, -0.425] & 0.883000 \\
+7 & none & medium & OvO & 300 & -0.389100 & [-0.407, -0.371] & 0.854000 \\
+8 & none & medium & Softmax & 300 & -0.389600 & [-0.408, -0.372] & 0.859000 \\
+9 & none & high & OvA & 300 & -0.585500 & [-0.610, -0.561] & 0.884000 \\
+10 & none & high & OvO & 300 & -0.572300 & [-0.595, -0.550] & 0.892000 \\
+11 & none & high & Softmax & 300 & -0.573400 & [-0.596, -0.551] & 0.891000 \\
+12 & balanced & all & OvA & 900 & -0.077400 & [-0.106, -0.049] & 0.031000 \\
+13 & balanced & all & OvO & 900 & -0.013900 & [-0.042, 0.014] & 0.001000 \\
+14 & balanced & all & Softmax & 900 & -0.010400 & [-0.038, 0.018] & 0.001000 \\
+15 & balanced & low & OvA & 300 & -0.035900 & [-0.046, -0.026] & 0.146000 \\
+16 & balanced & low & OvO & 300 & -0.023500 & [-0.033, -0.014] & 0.078000 \\
+17 & balanced & low & Softmax & 300 & -0.015100 & [-0.024, -0.006] & 0.034000 \\
+18 & balanced & medium & OvA & 300 & -0.092800 & [-0.109, -0.077] & 0.297000 \\
+19 & balanced & medium & OvO & 300 & -0.016300 & [-0.032, -0.001] & 0.014000 \\
+20 & balanced & medium & Softmax & 300 & -0.015900 & [-0.032, 0.000] & 0.012000 \\
+21 & balanced & high & OvA & 300 & -0.103500 & [-0.120, -0.087] & 0.340000 \\
+22 & balanced & high & OvO & 300 & -0.001900 & [-0.018, 0.014] & 0.000000 \\
+23 & balanced & high & Softmax & 300 & -0.000100 & [-0.016, 0.016] & 0.000000 \\
+\bottomrule
+\end{tabular}
+\end{table}

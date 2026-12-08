@@ -120,8 +120,18 @@ Minority recall (H2; T2_grid_minority_recall, rarest class K−1):
 - Moderate/medium: LR OvA 0.364, OvO 0.422, Softmax 0.432. Severe/medium: 0.135, 0.193, 0.198.
   Linear SVM OvA 0.009 on severe/medium.
 - High overlap: all near 0 (severe/high ≤ 0.022). Low overlap: gaps small.
-- Verdict H2: mixed. The OvA penalty exists in the middle of the grid but is not a clean function
-  of ρ_k across the grid; "in proportion to ρ_k" is only shown visually (F4), not tested.
+- ρ_k test (contribution (ii); tables `H2_rho_gap`, `H2_rho_slope`; script `experiments/rho_test.py`):
+  per class and split (900 points), the paired recall gap Softmax − OvA grows with ρ_k
+  (Spearman r = 0.48, p = 9e-54; medium overlap r = 0.68; slope +0.054 per decade of ρ). OvA's
+  recall falls faster with log10 ρ_k at medium overlap (−0.44 vs −0.39 for OvO and Softmax, 95% CIs
+  disjoint); at high overlap all three fall alike. So ρ_k does predict where OvA loses recall.
+- With balanced class weights (A3 rows): OvO and Softmax recall no longer depends on ρ_k
+  (slope ≈ −0.01 to −0.02), OvA's still does (−0.09 medium, −0.10 high). Weighting shrinks the mean
+  gap (0.0105 → 0.0042) but OvA keeps a ρ_k-shaped penalty. Strong slide/report point.
+- Caveat to state: the 4 classes in one split share a confusion matrix, so the points are not
+  independent and p-values are optimistic; effect sizes and CIs are the safer evidence.
+- Verdict H2: mostly supported. Holds at medium overlap and in the ρ_k test; at high overlap every
+  strategy fails the rare class, at low overlap gaps are small; weighting does not close OvA's gap.
 
 Calibration (H1; T2_grid_ece, T2_grid_log_loss, W_grid_lr_strategies):
 - Softmax lower log-loss than OvA (median 0.0055, p = 1.6e-10) and OvO (0.0026, p = 2.0e-12);
@@ -274,3 +284,4 @@ python -m experiments.make_figures
 | Fig 4 recall vs ρ_k | figures/F4_recall_vs_rho_medium.png | 6, 9 |
 | Fig 5 time vs K | figures/F5_train_time_vs_K.png, F5_infer_time_vs_K.png | 8 |
 | Fig 6 A3 bars | figures/A3_min_recall_lr_ova.png | 9 |
+| Table 8 ρ_k test | results/tables/H2_rho_gap, H2_rho_slope | 6 |

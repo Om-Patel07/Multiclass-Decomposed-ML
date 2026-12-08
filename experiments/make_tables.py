@@ -5,6 +5,7 @@
     T4  ablations A3 (none vs balanced) and A4 (OvA normalization)
     T5  timing vs K                                               (track 1C_scaling)
     W   paired Wilcoxon tests across seeds and grid cells (H1, H2)
+    H2  per-class recall gap vs rho_k (experiments/rho_test.py)
 
 Output: results/tables/<name>.{md,tex,csv}. T2/T3 need the main runs from the experiment
 runner (Omkumar); missing tracks are skipped with a message.
@@ -18,6 +19,7 @@ from pathlib import Path
 import pandas as pd
 
 from src import config
+from experiments.rho_test import h2_rho_tables
 from src.eval.stats import wilcoxon_table
 from src.eval.tables import load_results, model_label, summary_table, write_table
 
@@ -142,6 +144,8 @@ def main(argv=None):
     if not sv.empty:
         print(write_table(wilcoxon_table(sv, "macro_f1", "strategy", [("ova", "ovo")]),
                           "W_grid_linear_svm", "Main grid, linear SVM, paired Wilcoxon (ova - ovo)"))
+    # H2 / contribution (ii): does rho_k predict OvA's recall loss? (experiments/rho_test.py)
+    h2_rho_tables(df)
 
 
 if __name__ == "__main__":

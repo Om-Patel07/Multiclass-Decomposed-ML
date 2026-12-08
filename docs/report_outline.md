@@ -33,6 +33,7 @@ Register each figure/table when its script exists. ID is used in the report and 
 | T2 | Main grid: Macro-F1, BA, minority (class K-1) recall, LR ECE / log-loss per model x cell | `experiments/make_tables.py` | results/tables/T2_grid_*.{md,tex,csv} | track=1A1B_grid, ablation=none, run 20261207T232251Z-400090 | done 2026-12-07 |
 | T3 | Real data: Macro-F1, BA, log-loss, ECE per model x dataset | `experiments/make_tables.py` | results/tables/T3_real_*.{md,tex,csv} | track=2_real, ablation=none, run 20261207T232251Z-400090 | done 2026-12-07 |
 | W | Paired Wilcoxon: LR strategies (Macro-F1, ECE, log-loss), linear SVM OvA vs OvO, A1, A3, A4 | `experiments/make_tables.py` | results/tables/W_*.{md,tex,csv} | per table | grid + A4 done 2026-12-07; A1, A3 done 2026-12-08 |
+| H2ρ | Recall gap and recall slope vs rho_k (contribution (ii)) | `experiments/rho_test.py` via make_tables | results/tables/H2_rho_{gap,slope}.{md,tex,csv} | track=1A1B_grid, learner=lr, ablation none + A3 balanced | done 2026-12-08 |
 | T4 | Ablations A1–A4 (A2 also: share of converged fits per lambda) | `experiments/make_tables.py` | results/tables/T4_A*_*.{md,tex,csv} | ablation=A1..A4 | A4, A1 done 2026-12-07; A2, A3 done 2026-12-08 |
 | F1 | Pipeline diagram | proposal Figure 1 | | — | reuse |
 | F2 | 2D decision boundaries (OvA / OvO / Softmax, LR and RBF-SVM) | `experiments/boundary_2d.py` | figures/F2_boundaries_2d_{medium,high}.{png,pdf} | make_2d seed 0, fold 0 (no CSV rows) | done 2026-12-08 |
