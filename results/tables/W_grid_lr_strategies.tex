@@ -1,0 +1,19 @@
+\begin{table}
+\caption{Main grid, LR strategies, paired Wilcoxon (a - b)}
+\label{tab:W_grid_lr_strategies}
+\begin{tabular}{llllrrrr}
+\toprule
+ & a & b & metric & n_pairs & median_diff & statistic & p_value \\
+\midrule
+0 & ova & softmax & macro_f1 & 225 & -0.003473 & 4583.000000 & 0.000000 \\
+1 & ovo & softmax & macro_f1 & 225 & 0.000000 & 10049.000000 & 0.902165 \\
+2 & ova & ovo & macro_f1 & 225 & -0.004849 & 5755.000000 & 0.000000 \\
+3 & ova & softmax & ece & 225 & 0.006046 & 9621.000000 & 0.001564 \\
+4 & ovo & softmax & ece & 225 & 0.004130 & 8210.000000 & 0.000004 \\
+5 & ova & ovo & ece & 225 & 0.002621 & 12194.000000 & 0.595820 \\
+6 & ova & softmax & log_loss & 225 & 0.005530 & 6459.000000 & 0.000000 \\
+7 & ovo & softmax & log_loss & 225 & 0.002646 & 5838.000000 & 0.000000 \\
+8 & ova & ovo & log_loss & 225 & 0.002764 & 9384.000000 & 0.000662 \\
+\bottomrule
+\end{tabular}
+\end{table}

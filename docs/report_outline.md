@@ -30,9 +30,10 @@ Register each figure/table when its script exists. ID is used in the report and 
 | ID | Content | Script | Output file | Data filter | Status |
 |---|---|---|---|---|---|
 | T1 | Datasets (K, N, D, class sizes) | `src/data/loaders.py` (values verified 2026-12-05) | — | — | data ready |
-| T2 | Main results grid: Macro-F1 / BA per strategy x cell | | | track=1A1B_grid | todo |
-| T3 | Real-data results | | | track=2_real | todo |
-| T4 | Ablations A1–A4 | | | ablation!=none | todo |
+| T2 | Main grid: Macro-F1, BA, minority (class K-1) recall, LR ECE / log-loss per model x cell | `experiments/make_tables.py` | results/tables/T2_grid_*.{md,tex,csv} | track=1A1B_grid, ablation=none, run 20261207T232251Z-400090 | done 2026-12-07 |
+| T3 | Real data: Macro-F1, BA, log-loss, ECE per model x dataset | `experiments/make_tables.py` | results/tables/T3_real_*.{md,tex,csv} | track=2_real, ablation=none, run 20261207T232251Z-400090 | done 2026-12-07 |
+| W | Paired Wilcoxon: LR strategies (Macro-F1, ECE, log-loss), linear SVM OvA vs OvO, A1, A3, A4 | `experiments/make_tables.py` | results/tables/W_*.{md,tex,csv} | per table | grid + A4 done 2026-12-07 |
+| T4 | Ablations A1–A4 (A2 also: share of converged fits per lambda) | `experiments/make_tables.py` | results/tables/T4_A*_*.{md,tex,csv} | ablation=A1..A4 | A4 done; A1, A2 after runs; A3 not run |
 | F1 | Pipeline diagram | proposal Figure 1 | | — | reuse |
 | F2 | 2D decision boundaries (OvA / OvO / Softmax, LR and RBF-SVM) | | | track=2d_vis | todo |
 | F3 | Reliability diagrams | | | learner=lr | todo |

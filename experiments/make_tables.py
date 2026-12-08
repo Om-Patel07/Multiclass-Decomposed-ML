@@ -12,6 +12,7 @@ runner (Omkumar); missing tracks are skipped with a message.
     python -m experiments.make_tables
 """
 import argparse
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -39,6 +40,17 @@ def main(argv=None):
         for m in ("macro_f1", "balanced_acc"):
             print(write_table(summary_table(grid, ["imbalance", "overlap"], ["model"], m),
                               f"T2_grid_{m}", f"Synthetic grid, {m}, mean ± std over 5 seeds"))
+        # H2: recall of the rarest class. Grid priors are listed largest first, so class K-1 is
+        # the minority class in every imbalanced cell (proposal Table 2).
+        g = grid.copy()
+        g["minority_recall"] = g["per_class_recall"].apply(lambda r: r[-1] if r else float("nan"))
+        print(write_table(summary_table(g, ["imbalance", "overlap"], ["model"], "minority_recall"),
+                          "T2_grid_minority_recall",
+                          "Synthetic grid, recall of the rarest class (K-1), mean ± std over 5 seeds"))
+        for m in ("ece", "log_loss"):
+            d = grid[grid["learner"] == "lr"]
+            print(write_table(summary_table(d, ["imbalance", "overlap"], ["model"], m),
+                              f"T2_grid_{m}", f"Synthetic grid, LR {m}, mean ± std over 5 seeds"))
     else:
         print("T2: no main grid rows yet (runner)")
 
@@ -78,6 +90,35 @@ def main(argv=None):
                                          [("softmax_logits", "sum_norm")]),
                           "W_A4_ece", "A4 paired Wilcoxon on ECE"))
 
+    a1 = df[df["ablation"] == "A1"]
+    if not a1.empty:
+        for m in ("macro_f1", "log_loss", "ece"):
+            d = a1.dropna(subset=[m])
+            print(write_table(summary_table(d, ["dataset"], ["aggregation"], m),
+                              f"T4_A1_{m}", f"A1 OvO-LR aggregation, {m}, mean ± std over 5 seeds"))
+        print(write_table(pd.concat([wilcoxon_table(a1, m, "aggregation",
+                                                    [("norm_vote", "coupling")])
+                                     for m in ("ece", "log_loss")], ignore_index=True),
+                          "W_A1", "A1 paired Wilcoxon (norm_vote - coupling)"))
+
+    a2 = df[df["ablation"] == "A2"]
+    if not a2.empty:
+        a2 = a2.copy()
+        a2["lambda"] = a2["hyperparams"].apply(lambda s: json.loads(s)["lambda"])
+        for m in ("macro_f1", "ece"):
+            for scope, d in (("grid", a2[a2["track"] == "1A1B_grid"]),
+                             ("real", a2[a2["track"] == "2_real"])):
+                if d.empty:
+                    continue
+                rows_ = ["lambda"] if scope == "grid" else ["dataset", "lambda"]
+                print(write_table(summary_table(d, rows_, ["strategy"], m),
+                                  f"T4_A2_{scope}_{m}",
+                                  f"A2 lambda sweep ({scope}), {m}, mean ± std over 5 seeds"))
+        conv = (a2.assign(conv=a2["converged"].astype(str) == "True")
+                  .pivot_table(index="lambda", columns="strategy", values="conv", aggfunc="mean"))
+        print(write_table(conv.round(3), "T4_A2_converged_share",
+                          "A2 share of fits with ||grad|| < tol before T"))
+
     sc = df[df["track"] == "1C_scaling"]
     if not sc.empty:
         sc = sc[sc["run_id"] == sorted(sc["run_id"].unique())[-1]]
@@ -94,6 +135,11 @@ def main(argv=None):
                for m in ("macro_f1", "ece", "log_loss")]
         print(write_table(pd.concat(out, ignore_index=True), "W_grid_lr_strategies",
                           "Main grid, LR strategies, paired Wilcoxon (a - b)"))
+    # Same base learner, OvA vs OvO, for the linear SVM (controlled comparison, §3.8)
+    sv = grid[grid["learner"] == "linear_svm"] if not grid.empty else grid
+    if not sv.empty:
+        print(write_table(wilcoxon_table(sv, "macro_f1", "strategy", [("ova", "ovo")]),
+                          "W_grid_linear_svm", "Main grid, linear SVM, paired Wilcoxon (ova - ovo)"))
 
 
 if __name__ == "__main__":

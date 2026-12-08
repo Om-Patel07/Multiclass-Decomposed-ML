@@ -1,0 +1,23 @@
+\begin{table}
+\caption{Synthetic grid, LR log_loss, mean ± std over 5 seeds}
+\label{tab:T2_grid_log_loss}
+\begin{tabular}{lllll}
+\toprule
+ & model & lr/ova/sum_norm & lr/ovo/coupling & lr/softmax \\
+imbalance & overlap &  &  &  \\
+\midrule
+\multirow[t]{3}{*}{balanced} & high & 1.234 ± 0.019 & 1.228 ± 0.017 & 1.227 ± 0.021 \\
+ & low & 0.336 ± 0.100 & 0.446 ± 0.153 & 0.381 ± 0.089 \\
+ & medium & 0.910 ± 0.061 & 0.921 ± 0.083 & 0.878 ± 0.046 \\
+\cline{1-5}
+\multirow[t]{3}{*}{moderate} & high & 1.076 ± 0.006 & 1.076 ± 0.006 & 1.075 ± 0.006 \\
+ & low & 0.181 ± 0.021 & 0.191 ± 0.030 & 0.169 ± 0.021 \\
+ & medium & 0.721 ± 0.021 & 0.707 ± 0.021 & 0.704 ± 0.021 \\
+\cline{1-5}
+\multirow[t]{3}{*}{severe} & high & 0.706 ± 0.016 & 0.706 ± 0.017 & 0.706 ± 0.017 \\
+ & low & 0.115 ± 0.014 & 0.108 ± 0.009 & 0.102 ± 0.010 \\
+ & medium & 0.479 ± 0.021 & 0.475 ± 0.020 & 0.475 ± 0.018 \\
+\cline{1-5}
+\bottomrule
+\end{tabular}
+\end{table}
