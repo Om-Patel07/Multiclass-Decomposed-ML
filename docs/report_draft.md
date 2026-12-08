@@ -17,7 +17,7 @@ Rules when turning this into the report:
 ## 0. Status snapshot (Dec 8)
 
 All experiments in the proposal have been run from clean commits on branch
-`omkumar/saturday-setup`.
+`omkumar/experiments-and-results` (renamed from `omkumar/saturday-setup` on Dec 8).
 
 | Experiment | run_id(s) | Rows | Code commit |
 |---|---|---|---|

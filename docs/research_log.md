@@ -225,3 +225,8 @@ Entry template:
   the p-values are optimistic; rho_k takes only 7 distinct values (0.33 to 32.3); priors, not
   realized counts.
 - Deviations from proposal: none (adds the test the proposal promised).
+
+## 2026-12-08 — Branch renamed
+- `omkumar/saturday-setup` renamed to `omkumar/experiments-and-results` (local and origin; old remote
+  branch deleted; its PR #1 was already merged). Commit hashes are unchanged, so every git_commit in
+  results.csv still resolves. Earlier log entries keep the old name as written.
