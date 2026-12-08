@@ -151,3 +151,52 @@ Entry template:
     All kept in the data.
 - Deviations from proposal: none.
 - Next: A3 (needs --resume), K-scaling, 2D boundaries, figures, findings.md update.
+
+## 2026-12-08 — A3, K-scaling, 2D boundaries, figures (unattended chain; Claude, for Omkumar)
+- Code commit 22f8594: A3 rewritten to one job per (dataset, seed, fold, model, class_weight) with
+  rows appended as jobs finish and --resume; scaling_k appends per (K, seed), has --resume, and sets
+  OMP/OPENBLAS/MKL_NUM_THREADS=1 before NumPy import; tables/figures take every 1C row (newest per
+  key) instead of only the newest run_id; F3 reads the main-comparison probabilities
+  (run 20261207T232251Z-400090) instead of an A3 run. Smoke-tested with --quick (resume skipped all
+  done rows on a clean commit).
+- What ran: a chain script (session scratchpad, not in repo) calling, in order:
+  `python -m experiments.supervise --module experiments.ablation_a3_class_weight --name a3
+  --ablation A3 --expected 3360 --jobs 4 3 2 --tables --commit`;
+  `python -m experiments.supervise --module experiments.scaling_k --name scaling --ablation none
+  --track 1C_scaling --expected 210 --jobs 1 --tables --commit`;
+  `python -m experiments.boundary_2d`; `python -m experiments.make_tables`;
+  `python -m experiments.make_figures`; git commit. Every step passed on its first try.
+- A3: run_id 20261208T130706Z-84057e, commit 22f8594, 3,360 rows (280 splits x 6 models x
+  {none, balanced}), 08:07-11:58 local. Results commit f18e396.
+  - Check: A3 class_weight = none rows reproduce the main run (e.g. Glass LR OvA Macro-F1 0.598,
+    Glass OvO non-converged 21/25), as expected since both tune and fit the same way.
+  - Macro-F1 (balanced vs none), examples: syn_severe_high Linear SVM OvA 0.346 vs 0.214, LR OvA
+    0.353 vs 0.282, LR Softmax 0.330 vs 0.292; Glass LR OvA 0.662 vs 0.598, Softmax 0.676 vs 0.601.
+    On low-overlap imbalanced cells balancing lowers Macro-F1 (syn_severe_low Softmax 0.857 vs 0.905).
+  - Min per-class recall (balanced vs none): syn_severe_medium LR OvA 0.513 vs 0.127, OvO 0.567 vs
+    0.188, Softmax 0.568 vs 0.192; Glass LR OvA 0.336 vs 0.047, Softmax 0.405 vs 0.083.
+  - Wilcoxon (balanced - none, 280 pairs): min recall up for every model (median +0.035 to +0.098,
+    all p < 1e-27). Macro-F1 up for LR OvA (median +0.005, p = 2.9e-10) and Linear SVM OvA (+0.008,
+    p = 4.4e-15); no significant change for LR OvO (p = 0.88), LR Softmax (p = 0.77), RBF OvO
+    (p = 0.13); Linear SVM OvO median 0, p = 0.021.
+  - LR non-converged at T = 30000: 154 of 1,680 LR rows (Dry Bean all 30; Glass 88; syn_severe_low
+    27; Wine 9). Kept.
+- K-scaling (Track 1C): run_id 20261208T165841Z-c1ee00, commit f18e396 (code = 22f8594; f18e396
+  only adds results), 210 rows (6 K x 5 seeds x 7 models, 3 repeats, median), 11:58-12:01. All LR
+  fits converged. Results commit 3a98721.
+  - Train time K = 3 -> 20 (s): LR OvA 0.0056 -> 0.156, LR OvO 0.0058 -> 0.788, Softmax 0.0095 ->
+    0.154; RBF OvA 0.089 -> 0.526, RBF OvO 0.044 -> 0.354; Linear SVM OvA 0.014 -> 0.070, OvO
+    0.009 -> 0.585.
+  - Inference K = 3 -> 20 (s): RBF OvO 0.030 -> 0.777, RBF OvA 0.043 -> 0.268, LR OvO (coupling)
+    0.055 -> 1.063; LR OvA and Softmax <= 0.0003 throughout.
+  - Caveats: d = max(10, K-1) grows with K; timings are on a laptop with other load; std at K = 5 is
+    large (e.g. Linear SVM OvA 0.044 ± 0.041).
+- 2D boundaries (F2, illustration only): seed 0, outer fold 0, tuned by 5-fold CV on train.
+  Medium: LR OvA lambda 1e-3, OvO/Softmax 0.1, Linear SVM C 0.1, RBF C 10 gamma_mult 0.1.
+  High: LR all 0.1, Linear SVM OvA C 1e-3, OvO 1e-2, RBF C 0.1 gamma_mult 1. Output-only (no CSV rows).
+- Figures (commit 5ce81ba): F2_boundaries_2d_{medium,high}, F3_reliability_<6 datasets>,
+  F4_recall_vs_rho (+ per overlap), F5_{train,infer}_time_vs_K (+ per learner), A3 and A4 bars.
+  Note: F3 panel ECE pools all test points of a dataset over seeds and folds, so it differs from the
+  per-split mean ECE in T2/T3 (e.g. Glass OvA 0.049 pooled vs 0.165 mean).
+- Deviations from proposal: none new (BLAS thread pinning only enforces the documented timing setup).
+- Next: findings.md verdicts, CLAUDE.md §9/§10 updates, push + PR, slides, report.

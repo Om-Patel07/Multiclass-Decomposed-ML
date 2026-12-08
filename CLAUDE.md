@@ -174,8 +174,16 @@ Things the proposal does not pin down. Do not invent values silently: decide, th
       vary a little around the priors.
 - [x] Dec 5: all three real datasets come from the UCI repository via `ucimlrepo`
       (ids: Dry Bean 602, Glass 42, Wine 109).
-- [ ] SVM C and gamma grids.
-- [ ] Fixed hyperparameters for Track 1C.
+- [~] PROVISIONAL (Dec 6, Arya, needs team OK; logged Dec 8): SVM grids. Linear SVMs:
+      C in {1e-3, ..., 1e3} (7 values, same count as the LR lambda grid). RBF-SVM: C in {0.1, 1, 10,
+      100} x gamma = mult/d with mult in {0.1, 1, 10} (12 configs, larger budget than LR's 7).
+      `config.SVM_C_GRID`, `SVM_RBF_C_GRID`, `SVM_RBF_GAMMA_MULT`.
+- [~] PROVISIONAL (Dec 6, Arya; logged Dec 8): tuning score for every CV tuning is Macro-F1
+      (`config.TUNING_SCORE`); the proposal names none.
+- [~] PROVISIONAL (Dec 6, Arya; logged Dec 8): Track 1C fixed hyperparameters lambda = 1e-2,
+      C = 1, gamma_mult = 1 (`config.SCALING_FIXED`); 3 timing repeats, median reported.
+- [~] PROVISIONAL (Dec 6, Arya; logged Dec 8): Track 1C also times RBF-SVM OvA (timing only, not
+      one of the three benchmark models) so H3 "RBF OvO cheaper to train than OvA" can be tested.
 - [x] Dec 5: results CSV schema in `src/results.py`.
 - [x] Dec 5: folder layout in §8.
 - [~] PROVISIONAL (Dec 6, Jasmit, needs team OK): implementation choices for the LR models that the
@@ -209,9 +217,11 @@ Mark `[x]` only when the code exists, runs, and is checked. Add a short note wit
       (Dec 5: shapes and max/min class sizes match Table 1 exactly; `pytest tests` 13 passed.)
 - [x] Sat: Synthetic generator: 3x3 imbalance x overlap grid (K=4, d=10, 5 seeds) and 2D K=3 version.
       (Dec 5: also K-scaling set. Overlap values PROVISIONAL, see §9.)
-- [ ] Sun: Experiment runner: takes model, dataset, seed; logs Macro-F1, balanced accuracy,
+- [x] Sun: Experiment runner: takes model, dataset, seed; logs Macro-F1, balanced accuracy,
       log-loss, ECE, timing to the CSV.
-- [ ] Mon: Run full synthetic grid and real datasets once LR and SVM models plug in.
+      (Dec 7: `experiments/run_main.py` + `experiments/common.py`, --resume; `experiments/supervise.py`.)
+- [x] Mon: Run full synthetic grid and real datasets once LR and SVM models plug in.
+      (Dec 7: run 20261207T232251Z-400090, 1,680 rows, 6 models x 12 datasets.)
 
 ### Jasmit — from-scratch LR and math
 - [x] Sat: Binary L2 LR in NumPy (loss, gradient, step 1/L, stopping rule); check against sklearn.
@@ -220,18 +230,20 @@ Mark `[x]` only when the code exists, runs, and is checked. Add a short note wit
 - [x] Sun: OvA, OvO (voting + pairwise coupling), Softmax, with optional class weights; check on Iris or Wine.
       (Dec 6, `src/models/lr_multiclass.py`; Softmax matches sklearn multinomial; all strategies
       > 0.95 accuracy on Wine 5-fold; `pytest tests/test_lr.py` 19 passed. Choices in §9.)
-- [ ] Mon: Ablations A1 (voting vs coupling) and A2 (lambda sweep); equations for slides.
+- [~] Mon: Ablations A1 (voting vs coupling) and A2 (lambda sweep); equations for slides.
+      (Dec 7-8: A1 and A2 run by Claude for Omkumar, see research_log. Equations for slides: open.)
 
 ### Arya — SVMs and evaluation
-- [ ] Sat: Wrap sklearn SVMs (linear OvA, linear OvO, RBF OvO) behind the shared fit/predict
-      interface; tune C and gamma by CV.
-- [ ] Sun: Metrics and plotting: results tables, reliability diagrams, 2D decision boundary plots,
-      time-vs-K curves.
-- [ ] Mon: Ablations A3 (class weights) and A4 (OvA normalization); K-scaling timing study.
+- [x] Sat: Wrap sklearn SVMs (linear OvA, linear OvO, RBF OvO) behind the shared fit/predict
+      interface; tune C and gamma by CV. (branch `Arya`, `src/models/svm.py`; merged Dec 7.)
+- [x] Sun: Metrics and plotting: results tables, reliability diagrams, 2D decision boundary plots,
+      time-vs-K curves. (`src/eval/`, `experiments/make_tables.py`, `make_figures.py`.)
+- [x] Mon: Ablations A3 (class weights) and A4 (OvA normalization); K-scaling timing study.
+      (A4 by Arya Dec 7; A3 and K-scaling run Dec 8, runs 84057e and c1ee00.)
 
 ### Gaps (in proposal, no owner in work distribution)
 - [x] K-scaling synthetic set K in {3,5,7,10,15,20} (Omkumar, Dec 5, `make_scaling`).
-- [ ] Paired Wilcoxon signed-rank tests (likely Arya, with evaluation code).
+- [x] Paired Wilcoxon signed-rank tests (Arya, `src/eval/stats.py`; tables W_*).
 
 ### Milestones (proposal §5)
 - Dec 5–6: from-scratch LR, runner, synthetic generator, loaders, CV splits.
