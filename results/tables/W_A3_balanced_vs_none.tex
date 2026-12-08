@@ -1,0 +1,22 @@
+\begin{table}
+\caption{A3 paired Wilcoxon (balanced - none)}
+\label{tab:W_A3_balanced_vs_none}
+\begin{tabular}{lllllrrrr}
+\toprule
+ & model & a & b & metric & n_pairs & median_diff & statistic & p_value \\
+\midrule
+0 & linear_svm/ova & balanced & none & macro_f1 & 280 & 0.007529 & 7828.000000 & 0.000000 \\
+1 & linear_svm/ova & balanced & none & min_recall & 280 & 0.098387 & 1134.000000 & 0.000000 \\
+2 & linear_svm/ovo & balanced & none & macro_f1 & 280 & 0.000000 & 13719.000000 & 0.021377 \\
+3 & linear_svm/ovo & balanced & none & min_recall & 280 & 0.056349 & 1677.500000 & 0.000000 \\
+4 & lr/ova/sum_norm & balanced & none & macro_f1 & 280 & 0.004958 & 9313.500000 & 0.000000 \\
+5 & lr/ova/sum_norm & balanced & none & min_recall & 280 & 0.082051 & 882.500000 & 0.000000 \\
+6 & lr/ovo/coupling & balanced & none & macro_f1 & 280 & 0.000000 & 17562.000000 & 0.877552 \\
+7 & lr/ovo/coupling & balanced & none & min_recall & 280 & 0.076923 & 1469.500000 & 0.000000 \\
+8 & lr/softmax & balanced & none & macro_f1 & 280 & 0.000000 & 16874.000000 & 0.774024 \\
+9 & lr/softmax & balanced & none & min_recall & 280 & 0.080294 & 1855.000000 & 0.000000 \\
+10 & rbf_svm/ovo & balanced & none & macro_f1 & 280 & 0.000000 & 14547.000000 & 0.132612 \\
+11 & rbf_svm/ovo & balanced & none & min_recall & 280 & 0.034848 & 1657.500000 & 0.000000 \\
+\bottomrule
+\end{tabular}
+\end{table}
