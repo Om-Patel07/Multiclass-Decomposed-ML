@@ -8,7 +8,7 @@
     A4  ECE and log-loss bars per OvA normalization
 
     python -m experiments.make_figures                       # latest run of each kind
-    python -m experiments.make_figures --a3-run <run_id> --results results/results_quick.csv
+    python -m experiments.make_figures --proba-run <run_id> --results results/results_quick.csv
 F2 (2D boundaries) is drawn by experiments/boundary_2d.py because it needs fitted models.
 """
 import argparse
@@ -75,8 +75,8 @@ def fig_scaling(df):
     if d.empty:
         print("F5: no 1C_scaling rows")
         return
-    run = sorted(d["run_id"].unique())[-1]
-    d = d[d["run_id"] == run]
+    # a resumed timing run spans several run_ids: keep the newest row per (K, seed, model)
+    d = d.sort_values("run_id").drop_duplicates(["K", "seed", "learner", "strategy"], keep="last")
     print("saved", time_vs_k(d, "F5_train_time_vs_K", "train_time_s", "Training time vs K"))
     print("saved", time_vs_k(d, "F5_infer_time_vs_K", "infer_time_s", "Inference latency vs K"))
     for learner, g in d.groupby("learner"):
@@ -104,7 +104,8 @@ def fig_ablations(df):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--results", type=Path, default=config.RESULTS_CSV)
-    p.add_argument("--a3-run", default=None, help="run_id whose probabilities feed F3")
+    p.add_argument("--proba-run", "--a3-run", dest="proba_run", default=None,
+                   help="run_id whose probabilities feed F3 (default: latest main-comparison run)")
     p.add_argument("--reliability-datasets", nargs="+",
                    default=["syn_balanced_low", "syn_balanced_high", "syn_severe_high",
                             "dry_bean", "glass", "wine"])
@@ -112,7 +113,9 @@ def main(argv=None):
                    help="include rows from '-dirty' commits (drafts only, not report-grade)")
     args = p.parse_args(argv)
     df = load_results(args.results, allow_dirty=args.allow_dirty)
-    run = args.a3_run or latest_run(df, ablation="A3")
+    # F3 uses the main comparison (class_weight none, default aggregation), which is one run_id
+    main_rows = df[(df["ablation"] == "none") & (df["track"] != "1C_scaling")]
+    run = args.proba_run or (sorted(main_rows["run_id"].unique())[-1] if len(main_rows) else None)
     if run:
         fig_reliability(run, args.reliability_datasets)
     fig_recall_vs_rho(df)

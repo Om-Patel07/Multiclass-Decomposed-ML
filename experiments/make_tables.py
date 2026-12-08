@@ -121,7 +121,9 @@ def main(argv=None):
 
     sc = df[df["track"] == "1C_scaling"]
     if not sc.empty:
-        sc = sc[sc["run_id"] == sorted(sc["run_id"].unique())[-1]]
+        # a resumed timing run spans several run_ids: keep the newest row per (K, seed, model)
+        sc = (sc.sort_values("run_id")
+                .drop_duplicates(["K", "seed", "learner", "strategy"], keep="last"))
         for m in ("train_time_s", "infer_time_s"):
             print(write_table(summary_table(sc, ["K"], ["model"], m, fmt="{:.4f}"),
                               f"T5_scaling_{m}", f"Track 1C, {m}, median of repeats, mean ± std over seeds"))
