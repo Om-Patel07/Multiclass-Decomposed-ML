@@ -104,3 +104,23 @@ Entry template:
   "dryrun-" run ids, make_run_id in experiments/common.py).
 - Next: A1 (OvO aggregation) and A2 (lambda sweep) scripts added; run them, then A3, K-scaling,
   2D boundaries, tables and figures.
+
+## 2026-12-07 — Ablation A1: OvO aggregation (Claude, for Omkumar)
+- Commits: 04951f6 (first part), e507587 (resume; only --resume code added, model code unchanged).
+- What ran: `python -m experiments.ablation_a1_ovo_agg --jobs 10`; stopped by Claude Code at
+  172/280 splits because the system was low on memory. Resumed with
+  `python -m experiments.ablation_a1_ovo_agg --resume --jobs 6` (108 splits).
+- run_ids: 20261208T010906Z-0fca89 (516 rows), 20261208T020341Z-de0552 (324 rows). 840 rows total =
+  280 splits x {vote, norm_vote, coupling}; no duplicate (dataset, seed, fold, aggregation).
+- Check: A1 coupling ECE equals the main-run OvO-LR ECE (Dry Bean 0.017, Glass 0.182, Wine 0.116),
+  as expected since both tune and fit OvO-LR the same way.
+- Observations (results/tables/T4_A1_*.md, W_A1.md):
+  - ECE, coupling vs norm_vote: Dry Bean 0.017 vs 0.646; Glass 0.182 vs 0.316; Wine 0.116 vs 0.315;
+    syn_severe_low 0.024 vs 0.463. Exceptions where norm_vote is lower: syn_balanced_high
+    0.050 vs 0.061, syn_moderate_high 0.052 vs 0.057.
+  - Paired Wilcoxon over 280 splits (norm_vote - coupling): ECE median diff +0.187, p = 1.8e-37;
+    log-loss median diff +0.679, p = 3.5e-47.
+  - Macro-F1 nearly identical across aggregations (e.g. Dry Bean 0.941 all three; Glass coupling
+    0.627 vs vote 0.620).
+- Deviations from proposal: none.
+- Next: A2 running (`--resume --jobs 6`, commit e507587); then A2 tables.

@@ -1,0 +1,3 @@
+,a,b,metric,n_pairs,median_diff,statistic,p_value
+0,norm_vote,coupling,ece,280,0.18701054394599834,2322.0,1.81530959745885e-37
+1,norm_vote,coupling,log_loss,280,0.6787198431907223,106.0,3.5444676251291813e-47
