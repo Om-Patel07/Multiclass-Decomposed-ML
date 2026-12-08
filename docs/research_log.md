@@ -124,3 +124,30 @@ Entry template:
     0.627 vs vote 0.620).
 - Deviations from proposal: none.
 - Next: A2 running (`--resume --jobs 6`, commit e507587); then A2 tables.
+
+## 2026-12-08 — Ablation A2: lambda sweep (Claude, for Omkumar)
+- Commits: a2fb2aa (first part), e581036 (rest). `git diff a2fb2aa e581036 -- src
+  experiments/ablation_a2_lambda.py experiments/common.py` is empty, so model and A2 code are the same.
+- What ran: `python -m experiments.ablation_a2_lambda --resume --jobs 6` (stopped by memory), then the
+  unattended supervisor `python -m experiments.supervise --module experiments.ablation_a2_lambda
+  --name a2 --ablation A2 --expected 6720 --jobs 4 3 2 --tables --commit`. Supervisor needed 1
+  attempt (2,174 fits, 2026-12-07 21:40 to 22:18 local); results commit adafa07.
+- run_ids: 20261208T022821Z-c51aba (4,546 rows, a2fb2aa), 20261208T024014Z-278e7f (2,174 rows,
+  e581036). 6,720 rows = 280 splits x 3 LR strategies x 8 lambdas. No tuning; class_weight none.
+- Observations (results/tables/T4_A2_*.md):
+  - Grid Macro-F1 is flat for lambda <= 1e-3 (OvA 0.634-0.636, OvO and Softmax 0.643), then falls:
+    lambda = 0.1 gives OvA 0.535, OvO 0.542, Softmax 0.566; lambda = 100 gives 0.179-0.184.
+  - Grid ECE is lowest at lambda <= 1e-4 (OvA 0.050, OvO 0.042, Softmax 0.041-0.042) and rises to
+    0.232-0.249 at lambda = 1. It drops again at lambda = 10 and 100 (0.017-0.107) while Macro-F1 is
+    near chance: predictions shrink toward one class at high confidence matching its accuracy. Low ECE
+    there does not mean a useful model.
+  - Softmax ECE <= OvO <= OvA for every lambda in 1e-3..1 on the grid.
+  - Real data: Dry Bean at lambda = 1: OvO 0.685, Softmax 0.506, OvA 0.401. Wine is best at
+    lambda = 0.1 (0.983-0.986). Glass is best at lambda <= 1e-4 (OvO 0.633-0.634).
+  - Non-converged fits (converged = False at T = 30000): 392 of 6,720. Mostly lambda <= 1e-4 on
+    Glass, Wine, Dry Bean, syn_severe_low, syn_moderate_low (no finite minimizer or slow), Dry Bean at
+    lambda <= 1e-3 for all strategies, Dry Bean OvO at 1e-2. Surprise: OvA at lambda = 100 did not
+    converge on syn_severe_low (10 fits) and syn_severe_medium (5 fits); not yet explained.
+    All kept in the data.
+- Deviations from proposal: none.
+- Next: A3 (needs --resume), K-scaling, 2D boundaries, figures, findings.md update.
