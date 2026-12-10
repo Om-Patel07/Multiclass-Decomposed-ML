@@ -1,28 +1,34 @@
-**H2: per-class recall vs log10(rho_k), OLS slope per LR strategy**
+**H2: per-class recall vs log10(rho_k), OLS slope per LR strategy and paired slope differences, 95% CI from a cluster bootstrap over (cell, seed) units**
 
-|    | class_weight   | overlap   | strategy   |   n |   slope_per_log10_rho | slope_95ci       |    r2 |
-|---:|:---------------|:----------|:-----------|----:|----------------------:|:-----------------|------:|
-|  0 | none           | all       | OvA        | 900 |               -0.3846 | [-0.419, -0.350] | 0.347 |
-|  1 | none           | all       | OvO        | 900 |               -0.3567 | [-0.391, -0.323] | 0.319 |
-|  2 | none           | all       | Softmax    | 900 |               -0.3541 | [-0.388, -0.320] | 0.312 |
-|  3 | none           | low       | OvA        | 300 |               -0.1246 | [-0.138, -0.111] | 0.51  |
-|  4 | none           | low       | OvO        | 300 |               -0.1087 | [-0.121, -0.096] | 0.502 |
-|  5 | none           | low       | Softmax    | 300 |               -0.0993 | [-0.111, -0.087] | 0.473 |
-|  6 | none           | medium    | OvA        | 300 |               -0.4437 | [-0.462, -0.425] | 0.883 |
-|  7 | none           | medium    | OvO        | 300 |               -0.3891 | [-0.407, -0.371] | 0.854 |
-|  8 | none           | medium    | Softmax    | 300 |               -0.3896 | [-0.408, -0.372] | 0.859 |
-|  9 | none           | high      | OvA        | 300 |               -0.5855 | [-0.610, -0.561] | 0.884 |
-| 10 | none           | high      | OvO        | 300 |               -0.5723 | [-0.595, -0.550] | 0.892 |
-| 11 | none           | high      | Softmax    | 300 |               -0.5734 | [-0.596, -0.551] | 0.891 |
-| 12 | balanced       | all       | OvA        | 900 |               -0.0774 | [-0.106, -0.049] | 0.031 |
-| 13 | balanced       | all       | OvO        | 900 |               -0.0139 | [-0.042, 0.014]  | 0.001 |
-| 14 | balanced       | all       | Softmax    | 900 |               -0.0104 | [-0.038, 0.018]  | 0.001 |
-| 15 | balanced       | low       | OvA        | 300 |               -0.0359 | [-0.046, -0.026] | 0.146 |
-| 16 | balanced       | low       | OvO        | 300 |               -0.0235 | [-0.033, -0.014] | 0.078 |
-| 17 | balanced       | low       | Softmax    | 300 |               -0.0151 | [-0.024, -0.006] | 0.034 |
-| 18 | balanced       | medium    | OvA        | 300 |               -0.0928 | [-0.109, -0.077] | 0.297 |
-| 19 | balanced       | medium    | OvO        | 300 |               -0.0163 | [-0.032, -0.001] | 0.014 |
-| 20 | balanced       | medium    | Softmax    | 300 |               -0.0159 | [-0.032, 0.000]  | 0.012 |
-| 21 | balanced       | high      | OvA        | 300 |               -0.1035 | [-0.120, -0.087] | 0.34  |
-| 22 | balanced       | high      | OvO        | 300 |               -0.0019 | [-0.018, 0.014]  | 0     |
-| 23 | balanced       | high      | Softmax    | 300 |               -0.0001 | [-0.016, 0.016]  | 0     |
+|    | class_weight   | overlap   | quantity      |   n_points |   n_units |   slope_per_log10_rho | ci95_cluster_bootstrap   |
+|---:|:---------------|:----------|:--------------|-----------:|----------:|----------------------:|:-------------------------|
+|  0 | none           | low       | OvA           |         60 |        15 |                -0.125 | [-0.147, -0.103]         |
+|  1 | none           | low       | OvO           |         60 |        15 |                -0.109 | [-0.126, -0.094]         |
+|  2 | none           | low       | Softmax       |         60 |        15 |                -0.099 | [-0.119, -0.084]         |
+|  3 | none           | low       | OvA - Softmax |         60 |        15 |                -0.025 | [-0.032, -0.015]         |
+|  4 | none           | low       | OvA - OvO     |         60 |        15 |                -0.016 | [-0.025, -0.006]         |
+|  5 | none           | medium    | OvA           |         60 |        15 |                -0.444 | [-0.489, -0.420]         |
+|  6 | none           | medium    | OvO           |         60 |        15 |                -0.389 | [-0.427, -0.364]         |
+|  7 | none           | medium    | Softmax       |         60 |        15 |                -0.39  | [-0.425, -0.365]         |
+|  8 | none           | medium    | OvA - Softmax |         60 |        15 |                -0.054 | [-0.073, -0.043]         |
+|  9 | none           | medium    | OvA - OvO     |         60 |        15 |                -0.055 | [-0.073, -0.043]         |
+| 10 | none           | high      | OvA           |         60 |        15 |                -0.585 | [-0.682, -0.542]         |
+| 11 | none           | high      | OvO           |         60 |        15 |                -0.572 | [-0.658, -0.533]         |
+| 12 | none           | high      | Softmax       |         60 |        15 |                -0.573 | [-0.660, -0.534]         |
+| 13 | none           | high      | OvA - Softmax |         60 |        15 |                -0.012 | [-0.023, -0.007]         |
+| 14 | none           | high      | OvA - OvO     |         60 |        15 |                -0.013 | [-0.024, -0.008]         |
+| 15 | balanced       | low       | OvA           |         60 |        15 |                -0.036 | [-0.049, -0.021]         |
+| 16 | balanced       | low       | OvO           |         60 |        15 |                -0.023 | [-0.031, -0.012]         |
+| 17 | balanced       | low       | Softmax       |         60 |        15 |                -0.015 | [-0.027, -0.003]         |
+| 18 | balanced       | low       | OvA - Softmax |         60 |        15 |                -0.021 | [-0.028, -0.014]         |
+| 19 | balanced       | low       | OvA - OvO     |         60 |        15 |                -0.012 | [-0.022, -0.005]         |
+| 20 | balanced       | medium    | OvA           |         60 |        15 |                -0.093 | [-0.111, -0.076]         |
+| 21 | balanced       | medium    | OvO           |         60 |        15 |                -0.016 | [-0.040, 0.009]          |
+| 22 | balanced       | medium    | Softmax       |         60 |        15 |                -0.016 | [-0.028, -0.001]         |
+| 23 | balanced       | medium    | OvA - Softmax |         60 |        15 |                -0.077 | [-0.088, -0.070]         |
+| 24 | balanced       | medium    | OvA - OvO     |         60 |        15 |                -0.076 | [-0.091, -0.067]         |
+| 25 | balanced       | high      | OvA           |         60 |        15 |                -0.103 | [-0.129, -0.082]         |
+| 26 | balanced       | high      | OvO           |         60 |        15 |                -0.002 | [-0.024, 0.016]          |
+| 27 | balanced       | high      | Softmax       |         60 |        15 |                -0     | [-0.019, 0.016]          |
+| 28 | balanced       | high      | OvA - Softmax |         60 |        15 |                -0.103 | [-0.114, -0.096]         |
+| 29 | balanced       | high      | OvA - OvO     |         60 |        15 |                -0.102 | [-0.117, -0.088]         |

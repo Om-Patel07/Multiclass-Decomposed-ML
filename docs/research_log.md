@@ -230,3 +230,24 @@ Entry template:
 - `omkumar/saturday-setup` renamed to `omkumar/experiments-and-results` (local and origin; old remote
   branch deleted; its PR #1 was already merged). Commit hashes are unchanged, so every git_commit in
   results.csv still resolves. Earlier log entries keep the old name as written.
+
+## 2026-12-10 — Seed-level statistics and cluster-bootstrap rho test (Jasmit)
+- Why: review of the final report pointed out that fold-level pairing (225 grid / 280 total pairs)
+  and class-by-fold OLS intervals treat dependent observations as independent.
+- Code: `src/eval/stats.py` (`unit="seed"` default: average folds within each seed, then pair),
+  `experiments/rho_test.py` (fold-averaged per-class recall, cluster bootstrap over (cell, seed),
+  B = 2000, rng seed 0, paired slope differences), `experiments/make_tables.py` (new
+  T6_lr_convergence), `tests/test_svm_eval.py` (test covers both units). No new runs; results.csv
+  unchanged. Regenerated with `python -m experiments.make_tables`.
+- Results (seed level): grid Macro-F1 OvA - Softmax -0.0056 (p = 9.6e-8, n = 45), OvA - OvO -0.0048
+  (p = 1.2e-6), OvO - Softmax p = 0.92, linear SVM OvA - OvO -0.0028 (p = 3.5e-4). Grid log-loss
+  OvA - Softmax +0.0064 (p = 0.0012), OvO - Softmax +0.0025 (p = 3.8e-6); ECE +0.0041 (p = 0.012),
+  +0.0032 (p = 0.0027); OvA vs OvO ECE p = 0.95. A1 votes - coupling ECE +0.191 (p = 4.5e-10,
+  n = 60); A4 logits - sum ECE -0.0007 (p = 0.73); A3 min recall rises for all models (p <= 8.7e-8),
+  Macro-F1 only for LR-OvA (+0.0040, p = 5.5e-4) and linear SVM OvA (+0.0023, p = 0.0023).
+- rho test: medium overlap, unweighted: slopes OvA -0.444 [-0.489, -0.420], OvO -0.389, Softmax
+  -0.390; paired OvA - Softmax -0.054 [-0.073, -0.043], OvA - OvO -0.055 [-0.073, -0.043]. High
+  overlap difference -0.012 [-0.023, -0.007]. Spearman (descriptive) Softmax - OvA gap vs rho:
+  0.71 overall, 0.91 at medium overlap.
+- Change vs earlier tables: fold-level "non-overlapping CI" claim dropped; the per-strategy CIs now
+  overlap slightly at medium overlap, but the paired difference excludes 0.

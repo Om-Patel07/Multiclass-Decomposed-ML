@@ -1,0 +1,7 @@
+,converged/total,converged/total,converged/total,median_iter,median_iter,median_iter
+strategy,ova,ovo,softmax,ova,ovo,softmax
+dataset_group,,,,,,
+dry_bean,0/5,0/5,0/5,30000.0,30000.0,30000.0
+glass,25/25,4/25,12/25,23301.0,30000.0,30000.0
+synthetic grid,225/225,221/225,225/225,151.0,162.0,218.0
+wine,24/25,24/25,25/25,228.0,2509.0,410.0

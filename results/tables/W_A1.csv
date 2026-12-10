@@ -1,3 +1,3 @@
-,a,b,metric,n_pairs,median_diff,statistic,p_value
-0,norm_vote,coupling,ece,280,0.18701054394599834,2322.0,1.81530959745885e-37
-1,norm_vote,coupling,log_loss,280,0.6787198431907223,106.0,3.5444676251291813e-47
+,a,b,metric,unit,n_pairs,median_diff,statistic,p_value
+0,norm_vote,coupling,ece,seed,60,0.19141467967373377,68.0,4.509772286257968e-10
+1,norm_vote,coupling,log_loss,seed,60,0.8038504301394829,0.0,1.6295557943119345e-11

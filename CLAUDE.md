@@ -201,6 +201,14 @@ Things the proposal does not pin down. Do not invent values silently: decide, th
       where no finite minimizer exists (e.g. OvO on syn_severe_low, Softmax on Wine), and Softmax on
       Wine at lambda = 1e-4 (140,746). These keep converged = False and are reported, not dropped.
       Proposal PDF/docx updated to T = 30,000.
+- [x] Dec 10 (Jasmit approved): statistical unit changed after review. Folds of one seed share
+      training data and the classes of one split share a confusion matrix, so they are not
+      independent. Wilcoxon tests now pair fold-averaged results over independent (dataset, seed)
+      units (45 grid, 60 overall; `src/eval/stats.py`, `unit="seed"` default; `unit="fold"` keeps
+      the old test). The rho_k slopes use fold-averaged per-class recall with 95% CIs from a cluster
+      bootstrap over (cell, seed) units (B = 2000, seed 0) plus paired OvA - Softmax/OvO slope
+      differences; Spearman r is descriptive only (`experiments/rho_test.py`). All conclusions held.
+      New table T6_lr_convergence (converged / total LR fits per dataset, main comparison).
 - [ ] Owner of the experiment runner: proposal §5 lists Jasmit; work distribution lists Omkumar.
       Work distribution is newer. Current owner: Omkumar.
 

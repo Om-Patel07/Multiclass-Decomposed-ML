@@ -73,7 +73,7 @@ def main(argv=None):
         for m in ("macro_f1", "balanced_acc", "min_recall"):
             print(write_table(summary_table(a3, ["dataset"], ["model", "class_weight"], m),
                               f"T4_A3_{m}", f"A3 class weighting, {m}"))
-        # H2: does balancing help OvA? paired over seeds, folds, cells
+        # H2: does balancing help OvA? paired over independent (dataset, seed) units (folds averaged)
         rows = []
         for model, g in a3.groupby("model"):
             for m in ("macro_f1", "min_recall"):
@@ -130,7 +130,7 @@ def main(argv=None):
             print(write_table(summary_table(sc, ["K"], ["model"], m, fmt="{:.4f}"),
                               f"T5_scaling_{m}", f"Track 1C, {m}, median of repeats, mean ± std over seeds"))
 
-    # H1 / H2 on the main grid: Softmax vs OvA and OvO (LR), paired across seeds, folds, cells
+    # H1 / H2 on the main grid: Softmax vs OvA and OvO (LR), paired over (cell, seed) units (folds averaged)
     lr = grid[grid["learner"] == "lr"] if not grid.empty else grid
     if not lr.empty:
         lr = lr[lr["aggregation"].isin(["", "sum_norm", "coupling"])]
@@ -144,6 +144,18 @@ def main(argv=None):
     if not sv.empty:
         print(write_table(wilcoxon_table(sv, "macro_f1", "strategy", [("ova", "ovo")]),
                           "W_grid_linear_svm", "Main grid, linear SVM, paired Wilcoxon (ova - ovo)"))
+    # LR convergence in the main comparison: fits that met ||grad|| < tol before T, per dataset
+    lrm = df[(df["ablation"] == "none") & (df["learner"] == "lr")
+             & (df["track"].isin(["1A1B_grid", "2_real"]))].copy()
+    if not lrm.empty:
+        lrm["dataset_group"] = lrm["dataset"].where(lrm["track"] == "2_real", "synthetic grid")
+        lrm["conv"] = lrm["converged"].astype(str) == "True"
+        cnt = lrm.groupby(["dataset_group", "strategy"]).agg(conv=("conv", "sum"), total=("conv", "size"),
+                                                             median_iter=("n_iter", "median"))
+        cnt["converged/total"] = cnt["conv"].astype(int).astype(str) + "/" + cnt["total"].astype(str)
+        print(write_table(cnt[["converged/total", "median_iter"]].unstack("strategy"),
+                          "T6_lr_convergence", "LR fits in the main comparison that met the gradient "
+                          "tolerance within T, and median iterations"))
     # H2 / contribution (ii): does rho_k predict OvA's recall loss? (experiments/rho_test.py)
     h2_rho_tables(df)
 

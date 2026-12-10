@@ -148,5 +148,11 @@ def test_paired_wilcoxon():
                       "class_weight": "none", "ablation": "none", "strategy": s,
                       "macro_f1": base + (0.05 if s == "softmax" else 0)}
                      for s in ("ova", "softmax")]
-    r = paired_wilcoxon(pd.DataFrame(rows), "macro_f1", "strategy", "softmax", "ova")
+    df = pd.DataFrame(rows)
+    # default: folds averaged within each seed -> 5 independent pairs (exact two-sided p = 2/32)
+    r = paired_wilcoxon(df, "macro_f1", "strategy", "softmax", "ova")
+    assert r["n_pairs"] == 5 and r["median_diff"] == pytest.approx(0.05)
+    assert r["p_value"] == pytest.approx(0.0625)
+    # fold-level pairing (older analysis) still available
+    r = paired_wilcoxon(df, "macro_f1", "strategy", "softmax", "ova", unit="fold")
     assert r["n_pairs"] == 25 and r["median_diff"] == pytest.approx(0.05) and r["p_value"] < 1e-4

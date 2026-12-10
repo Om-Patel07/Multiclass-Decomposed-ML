@@ -1,26 +1,26 @@
 \begin{table}
-\caption{H2: recall gap (B - OvA) per class vs rho_k, LR, synthetic grid}
+\caption{H2: recall gap (B - OvA) per class vs rho_k, LR, synthetic grid (fold-averaged, one point per cell x seed x class)}
 \label{tab:H2_rho_gap}
-\begin{tabular}{llllrrrlrl}
+\begin{tabular}{llllrrr}
 \toprule
- & class_weight & comparison & overlap & n & mean_gap & spearman_r & spearman_p & slope_per_log10_rho & slope_p \\
+ & class_weight & comparison & overlap & n_points & mean_gap & spearman_r_descriptive \\
 \midrule
-0 & none & Softmax - OvA & all & 900 & 0.010500 & 0.483000 & 9.23e-54 & 0.030500 & 2.16e-42 \\
-1 & none & Softmax - OvA & low & 300 & 0.006800 & 0.338000 & 1.81e-09 & 0.025300 & 2.16e-13 \\
-2 & none & Softmax - OvA & medium & 300 & 0.020500 & 0.677000 & 1.24e-41 & 0.054100 & 6.39e-28 \\
-3 & none & Softmax - OvA & high & 300 & 0.004300 & 0.405000 & 2.75e-13 & 0.012100 & 6.89e-08 \\
-4 & none & OvO - OvA & all & 900 & 0.009800 & 0.443000 & 1.49e-44 & 0.027900 & 1.25e-34 \\
-5 & none & OvO - OvA & low & 300 & 0.004000 & 0.214000 & 1.85e-04 & 0.015900 & 1.60e-07 \\
-6 & none & OvO - OvA & medium & 300 & 0.019200 & 0.662000 & 3.18e-39 & 0.054600 & 1.18e-25 \\
-7 & none & OvO - OvA & high & 300 & 0.006300 & 0.387000 & 3.75e-12 & 0.013200 & 2.10e-07 \\
-8 & balanced & Softmax - OvA & all & 900 & 0.004200 & 0.608000 & 5.41e-92 & 0.067000 & 1.49e-101 \\
-9 & balanced & Softmax - OvA & low & 300 & 0.001200 & 0.385000 & 4.62e-12 & 0.020800 & 5.99e-12 \\
-10 & balanced & Softmax - OvA & medium & 300 & 0.007400 & 0.673000 & 5.68e-41 & 0.076900 & 4.07e-39 \\
-11 & balanced & Softmax - OvA & high & 300 & 0.004200 & 0.749000 & 2.88e-55 & 0.103400 & 7.84e-65 \\
-12 & balanced & OvO - OvA & all & 900 & 0.003000 & 0.577000 & 6.60e-81 & 0.063500 & 5.97e-96 \\
-13 & balanced & OvO - OvA & low & 300 & -0.001200 & 0.295000 & 1.96e-07 & 0.012400 & 5.99e-05 \\
-14 & balanced & OvO - OvA & medium & 300 & 0.006100 & 0.708000 & 6.08e-47 & 0.076400 & 4.55e-47 \\
-15 & balanced & OvO - OvA & high & 300 & 0.003900 & 0.711000 & 1.47e-47 & 0.101600 & 1.56e-62 \\
+0 & none & Softmax - OvA & all & 180 & 0.010500 & 0.707000 \\
+1 & none & Softmax - OvA & low & 60 & 0.006800 & 0.536000 \\
+2 & none & Softmax - OvA & medium & 60 & 0.020500 & 0.909000 \\
+3 & none & Softmax - OvA & high & 60 & 0.004300 & 0.635000 \\
+4 & none & OvO - OvA & all & 180 & 0.009800 & 0.658000 \\
+5 & none & OvO - OvA & low & 60 & 0.004000 & 0.409000 \\
+6 & none & OvO - OvA & medium & 60 & 0.019200 & 0.872000 \\
+7 & none & OvO - OvA & high & 60 & 0.006300 & 0.588000 \\
+8 & balanced & Softmax - OvA & all & 180 & 0.004200 & 0.734000 \\
+9 & balanced & Softmax - OvA & low & 60 & 0.001200 & 0.666000 \\
+10 & balanced & Softmax - OvA & medium & 60 & 0.007400 & 0.768000 \\
+11 & balanced & Softmax - OvA & high & 60 & 0.004200 & 0.840000 \\
+12 & balanced & OvO - OvA & all & 180 & 0.003000 & 0.688000 \\
+13 & balanced & OvO - OvA & low & 60 & -0.001200 & 0.401000 \\
+14 & balanced & OvO - OvA & medium & 60 & 0.006100 & 0.835000 \\
+15 & balanced & OvO - OvA & high & 60 & 0.003900 & 0.824000 \\
 \bottomrule
 \end{tabular}
 \end{table}
