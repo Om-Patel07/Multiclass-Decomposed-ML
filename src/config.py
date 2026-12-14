@@ -59,6 +59,28 @@ LR_MAX_ITER = 30000        # T
 LAMBDA_GRID = (1e-4, 1e-3, 1e-2, 1e-1, 1e0, 1e1, 1e2)
 LAMBDA_GRID_A2 = (0.0,) + LAMBDA_GRID
 
+
+
+# SVM benchmarks (proposal §3.7, Table 2). PROVISIONAL (Arya, Dec 6, needs team OK; CLAUDE.md §9):
+# the proposal says "tune C and gamma by CV with a matched budget" but gives no grids.
+# Linear SVMs: 7 C values, the same count as the 7-value LR lambda grid.
+SVM_C_GRID = (1e-3, 1e-2, 1e-1, 1e0, 1e1, 1e2, 1e3)
+# RBF-SVM: gamma is given as a multiple of 1/d (sklearn's "auto" scale), so one grid fits every
+# dataset width. 4 C x 3 gamma = 12 configs (budget is larger than LR's 7; see CLAUDE.md §9).
+SVM_RBF_C_GRID = (1e-1, 1e0, 1e1, 1e2)
+SVM_RBF_GAMMA_MULT = (0.1, 1.0, 10.0)
+SVM_MAX_ITER = 20000       # liblinear cap for LinearSVC (hinge loss, dual solver)
+SVM_TOL = 1e-4             # sklearn default tolerance for both libsvm and liblinear
+# Model-selection score for every CV tuning (LR and SVM). PROVISIONAL: proposal does not name one;
+# Macro-F1 because it is the headline metric under imbalance (§4.4).
+TUNING_SCORE = "macro_f1"
+
+# Track 1C fixed hyperparameters (timing only, no tuning). PROVISIONAL (CLAUDE.md §9).
+SCALING_FIXED = {"lr_lambda": 1e-2, "svm_C": 1.0, "rbf_gamma_mult": 1.0}
+SCALING_REPEATS = 3        # each fit/predict is timed this many times; the median is reported
+
+
+
 # OvO pairwise coupling (proposal §3.4): stop when ||p_new - p_old||_1 < COUPLING_TOL.
 COUPLING_TOL = 1e-6
 # Implementation safeguard, not in the proposal: cap on coupling sweeps (logged in CLAUDE.md §9).
